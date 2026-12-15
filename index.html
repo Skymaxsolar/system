@@ -51,6 +51,10 @@ footer{text-align:center;color:#788596;padding:20px;font-size:12px}
 <button data-tab="customers" onclick="showTab('customers',this)">Customers</button>
 <button data-tab="loans" onclick="showTab('loans',this)">Loans</button>
 <button data-tab="payments" onclick="showTab('payments',this)">Payments</button>
+<button data-tab="warranty" onclick="showTab('warranty',this)">Warranty</button>
+<button data-tab="service" onclick="showTab('service',this)">Service</button>
+<button data-tab="invoices" onclick="showTab('invoices',this)">Invoices</button>
+<button data-tab="staff" onclick="showTab('staff',this)">Staff</button>
 <button data-tab="reports" onclick="showTab('reports',this)">Reports</button>
 </nav>
 <section id="tab-dashboard" class="tab panel"><h2>Dashboard</h2><p class="muted">Track customers, loan balances and six-month repayment due dates.</p></section>
@@ -89,14 +93,18 @@ footer{text-align:center;color:#788596;padding:20px;font-size:12px}
 <button type="submit">Save Payment</button><p id="paymentMsg" class="muted"></p></form></div>
 <div class="panel"><h2>Payment History</h2><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Amount</th><th>Date</th><th>Notes</th><th>Action</th></tr></thead><tbody id="paymentRows"></tbody></table></div></div>
 </section>
-<section id="tab-reports" class="tab hidden"><div class="panel"><h2>Reports</h2><p id="reportSummary"></p><button onclick="exportCsv()">Export Loan Report (CSV)</button></div></section>
+<section id="tab-warranty" class="tab hidden"><div class="panel"><h2>Warranty Records</h2><form id="warrantyForm" onsubmit="saveExtra(event,'warranty_records','warrantyMsg')"><div class="grid"><div><label>Customer</label><select id="wCustomer" required></select></div><div><label>Product / System</label><input id="wProduct" required></div><div><label>Start Date</label><input id="wStart" type="date" required></div><div><label>End Date</label><input id="wEnd" type="date" required></div><div><label>Notes</label><input id="wNotes"></div></div><button>Save Warranty</button><p id="warrantyMsg" class="muted"></p></form></div><div class="panel"><h2>Warranty List</h2><div id="warrantyList"></div></div></section>
+<section id="tab-service" class="tab hidden"><div class="panel"><h2>Service Records</h2><form id="serviceForm" onsubmit="saveExtra(event,'service_records','serviceMsg')"><div class="grid"><div><label>Customer</label><select id="sCustomer" required></select></div><div><label>Service Date</label><input id="sDate" type="date" required></div><div><label>Service Type</label><input id="sType" required></div><div><label>Status</label><select id="sStatus"><option>Open</option><option>In Progress</option><option>Completed</option></select></div><div><label>Details</label><textarea id="sDetails"></textarea></div></div><button>Save Service</button><p id="serviceMsg" class="muted"></p></form></div><div class="panel"><h2>Service History</h2><div id="serviceList"></div></div></section>
+<section id="tab-invoices" class="tab hidden"><div class="panel"><h2>Invoices</h2><form id="invoiceForm" onsubmit="saveExtra(event,'invoices','invoiceMsg')"><div class="grid"><div><label>Customer</label><select id="iCustomer" required></select></div><div><label>Invoice Number</label><input id="iNumber" required></div><div><label>Invoice Date</label><input id="iDate" type="date" required></div><div><label>Amount (Rs.)</label><input id="iAmount" type="number" min="0" step="0.01" required></div><div><label>Description</label><input id="iDescription"></div></div><button>Save Invoice</button><p id="invoiceMsg" class="muted"></p></form></div><div class="panel"><h2>Invoice List</h2><div id="invoiceList"></div></div></section>
+<section id="tab-staff" class="tab hidden"><div class="panel"><h2>Staff & Permissions</h2><p class="muted">Create staff login accounts in Supabase Authentication first. Then register their user ID and permissions here. Never put a service-role key in this app.</p><form id="staffForm" onsubmit="saveStaff(event)"><div class="grid"><div><label>Staff Auth User ID</label><input id="staffUid" required placeholder="Supabase Auth user UUID"></div><div><label>Staff Name</label><input id="staffName" required></div><div><label>Role</label><select id="staffRole"><option value="staff">Staff</option><option value="admin">Admin</option></select></div><div><label>Can manage customers</label><select id="permCustomers"><option value="true">Yes</option><option value="false">No</option></select></div><div><label>Can add payments</label><select id="permPayments"><option value="true">Yes</option><option value="false">No</option></select></div><div><label>Can manage service/warranty/invoices</label><select id="permRecords"><option value="true">Yes</option><option value="false">No</option></select></div></div><button>Save Staff Profile</button><p id="staffMsg" class="muted"></p></form><div id="staffList"></div></div></section>
+<section id="tab-reports" class="tab hidden"><div class="panel"><h2>Reports</h2><p id="reportSummary"></p><button onclick="exportCsv()">Export Loan Report (CSV)</button><h3 style="margin-top:18px">Database setup for the new modules</h3><p class="muted">Run this SQL once in Supabase → SQL Editor. It creates only the missing tables and does not delete existing customer or loan data.</p><textarea id="setupSql" rows="12" readonly></textarea><button type="button" class="secondary" onclick="copySetupSql()">Copy setup SQL</button></div></section>
 </section>
 </main><footer>SKY MAX SOLAR · Loan Management System</footer>
 <script>
 const SUPABASE_URL="https://hihphmwemwaawvieelfq.supabase.co";
 const SUPABASE_KEY="sb_publishable_LFnQFBnv_nHsfXE6zT2QPw_uhrj-V1P";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let customers=[],loans=[],payments=[],currentUser=null;
+let customers=[],loans=[],payments=[],currentUser=null,extras={warranty_records:[],service_records:[],invoices:[],staff_profiles:[]};
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
 const money=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -116,12 +124,18 @@ db.from("loans").select("*,customers(full_name,customer_code)").order("created_a
 db.from("loan_payments").select("*,loans(customer_id,customers(full_name,customer_code))").order("payment_date",{ascending:false})
 ]);
 let err=[c.error,l.error,p.error].find(Boolean);if(err){alert("Database error: "+err.message);return}
-customers=c.data||[];loans=l.data||[];payments=p.data||[];renderAll()
+customers=c.data||[];loans=l.data||[];payments=p.data||[];
+for(const t of Object.keys(extras)){const r=await db.from(t).select('*').order('created_at',{ascending:false});if(!r.error)extras[t]=r.data||[];else console.warn(t,r.error.message)}
+renderAll();fillExtraSelects();renderExtras()
 }
 function paidFor(loan){return payments.filter(p=>p.loan_id===loan.id).reduce((s,p)=>s+Number(p.payment_amount||0),0)}
 function balanceFor(loan){return Math.max(0,Number(loan.loan_amount||0)-paidFor(loan))}
 function loanStatus(loan){if(balanceFor(loan)<=0)return "Paid";if(loan.due_date<today())return "Overdue";return "Pending"}
 function renderAll(){renderStats();renderAlerts();renderCustomers();renderLoans();renderPayments();fillSelects();renderReports()}
+function fillExtraSelects(){const opts=customers.map(c=>`<option value="${c.id}">${esc(c.full_name)} (${esc(c.customer_code)})</option>`).join("");['wCustomer','sCustomer','iCustomer'].forEach(id=>{if($(id))$(id).innerHTML=opts||'<option value="">Add customer first</option>'})}
+function renderExtras(){const specs=[['warranty_records','warrantyList',['product_name','start_date','end_date','notes']],['service_records','serviceList',['service_type','service_date','status','details']],['invoices','invoiceList',['invoice_number','invoice_date','amount','description']],['staff_profiles','staffList',['staff_name','role','auth_user_id']]];for(const [t,id,cols] of specs){const el=$(id);if(!el)continue;el.innerHTML=(extras[t]||[]).map(row=>`<div class="alert">${cols.map(k=>`<b>${esc(k.replaceAll('_',' '))}:</b> ${esc(row[k]??'—')}`).join(' · ')}</div>`).join('')||'<p class="muted">No records yet.</p>'}}
+async function saveExtra(e,table,msgId){e.preventDefault();let row;if(table==='warranty_records')row={customer_id:$('wCustomer').value,product_name:$('wProduct').value,start_date:$('wStart').value,end_date:$('wEnd').value,notes:$('wNotes').value||null};if(table==='service_records')row={customer_id:$('sCustomer').value,service_date:$('sDate').value,service_type:$('sType').value,status:$('sStatus').value,details:$('sDetails').value||null};if(table==='invoices')row={customer_id:$('iCustomer').value,invoice_number:$('iNumber').value,invoice_date:$('iDate').value,amount:Number($('iAmount').value),description:$('iDescription').value||null};const {error}=await db.from(table).insert(row);if(error){say(msgId,error.message);return}say(msgId,'Saved successfully.');$(table==='warranty_records'?'warrantyForm':table==='service_records'?'serviceForm':'invoiceForm').reset();await loadAll()}
+async function saveStaff(e){e.preventDefault();const row={auth_user_id:$('staffUid').value.trim(),staff_name:$('staffName').value.trim(),role:$('staffRole').value,can_manage_customers:$('permCustomers').value==='true',can_add_payments:$('permPayments').value==='true',can_manage_records:$('permRecords').value==='true'};const {error}=await db.from('staff_profiles').upsert(row,{onConflict:'auth_user_id'});if(error){say('staffMsg',error.message);return}say('staffMsg','Staff profile saved.');await loadAll()}
 function renderStats(){
 let total=loans.reduce((s,l)=>s+Number(l.loan_amount||0),0),bal=loans.reduce((s,l)=>s+balanceFor(l),0);
 let due=loans.filter(l=>balanceFor(l)>0&&l.due_date>=today()&&l.due_date<=addOneMonth(today())).length;
@@ -150,10 +164,21 @@ async function savePayment(e){e.preventDefault();let loan=loans.find(l=>l.id===$
 function renderPayments(){$("paymentRows").innerHTML=payments.map(p=>`<tr><td>${esc(p.loans?.customers?.full_name||customers.find(c=>c.id===loans.find(l=>l.id===p.loan_id)?.customer_id)?.full_name||"Customer")}</td><td>${money(p.payment_amount)}</td><td>${esc(p.payment_date)}</td><td>${esc(p.notes||"")}</td><td><button class="danger" onclick="deletePayment('${p.id}')">Delete</button></td></tr>`).join("")}
 async function deletePayment(id){if(!confirm("Delete this payment record? The outstanding balance will increase."))return;let {error}=await db.from("loan_payments").delete().eq("id",id);if(error)alert(error.message);else await loadAll()}
 function renderReports(){$("reportSummary").textContent=`Customers: ${customers.length} | Loans: ${loans.length} | Loan total: ${money(loans.reduce((s,l)=>s+Number(l.loan_amount||0),0))} | Outstanding: ${money(loans.reduce((s,l)=>s+balanceFor(l),0))}`}
+function copySetupSql(){const x=$('setupSql');x.select();document.execCommand('copy');alert('SQL copied. Paste it into Supabase SQL Editor and Run.')}
 function exportCsv(){let rows=[["Customer","Loan Amount","Paid","Balance","Issue Date","Due Date","Status"],...loans.map(l=>[l.customers?.full_name||customers.find(c=>c.id===l.customer_id)?.full_name||"",l.loan_amount,paidFor(l),balanceFor(l),l.issue_date,l.due_date,loanStatus(l)])];let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="sky-max-solar-loan-report.csv";a.click();URL.revokeObjectURL(a.href)}
-function showTab(tab,btn){document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$("tab-"+tab).classList.remove("hidden");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");if(tab==="loans"||tab==="payments")fillSelects()}
+function showTab(tab,btn){document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$("tab-"+tab).classList.remove("hidden");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");if(tab==="loans"||tab==="payments")fillSelects();if(["warranty","service","invoices","staff"].includes(tab)){fillExtraSelects();renderExtras()}}
 $("loanDate").addEventListener("change",()=>{$("loanDue").value=addSixMonths($("loanDate").value)});
 db.auth.onAuthStateChange((_event,session)=>{if(session&&!currentUser){currentUser=session.user;startApp()}else if(!session&&currentUser){currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");$("logoutBtn").classList.add("hidden")}});
+$('setupSql').value=`create table if not exists public.warranty_records (id uuid primary key default gen_random_uuid(), customer_id uuid references public.customers(id) on delete cascade, product_name text not null, start_date date not null, end_date date not null, notes text, created_at timestamptz default now());
+create table if not exists public.service_records (id uuid primary key default gen_random_uuid(), customer_id uuid references public.customers(id) on delete cascade, service_date date not null, service_type text not null, status text default 'Open', details text, created_at timestamptz default now());
+create table if not exists public.invoices (id uuid primary key default gen_random_uuid(), customer_id uuid references public.customers(id) on delete cascade, invoice_number text not null, invoice_date date not null, amount numeric(12,2) not null default 0, description text, created_at timestamptz default now());
+create table if not exists public.staff_profiles (id uuid primary key default gen_random_uuid(), auth_user_id uuid unique not null references auth.users(id) on delete cascade, staff_name text not null, role text not null default 'staff', can_manage_customers boolean default false, can_add_payments boolean default false, can_manage_records boolean default false, created_at timestamptz default now());
+alter table public.warranty_records enable row level security; alter table public.service_records enable row level security; alter table public.invoices enable row level security; alter table public.staff_profiles enable row level security;
+create policy "authenticated warranty access" on public.warranty_records for all to authenticated using (true) with check (true);
+create policy "authenticated service access" on public.service_records for all to authenticated using (true) with check (true);
+create policy "authenticated invoice access" on public.invoices for all to authenticated using (true) with check (true);
+create policy "authenticated staff access" on public.staff_profiles for all to authenticated using (true) with check (true);
+notify pgrst, 'reload schema';`;
 checkSession();
 </script>
 </body>
