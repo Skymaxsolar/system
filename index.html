@@ -43,8 +43,6 @@ label{display:block;font-size:11px;font-weight:800;color:#40546a;margin:0 0 6px;
 <section id="page-dashboard" class="page">
 <div class="grid">
 <div class="stat"><div class="symbol">♙</div><div><small>TOTAL CUSTOMERS</small><strong id="statCustomers">0</strong></div></div>
-<div class="stat"><div class="symbol">▤</div><div><small>ACTIVE LOANS</small><strong id="statLoans">0</strong></div></div>
-<div class="stat"><div class="symbol">↗</div><div><small>LOAN VALUE</small><strong id="statLoanValue">Rs. 0</strong></div></div>
 <div class="stat"><div class="symbol">◇</div><div><small>WARRANTY RECORDS</small><strong id="statWarranty">0</strong></div></div>
 </div>
 <div class="panel" style="margin-top:18px"><div class="panel-head"><div><h2>Quick Access</h2><div class="muted">Choose a management category</div></div></div><div class="category-grid">
@@ -178,7 +176,7 @@ function renderLoanAlerts(){
 }
 
 function renderRecent(){let a=customers.slice(0,5);$("recentCustomers").innerHTML=a.length?`<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Code</th></tr></thead><tbody>${a.map(c=>`<tr><td>${esc(c.full_name)}</td><td>${esc(c.phone)}</td><td>${esc(c.customer_code)}</td></tr>`).join("")}</tbody></table></div>`:"No customers yet."}
-async function loadData(){let [c,x]=await Promise.all([db.from("customers").select("*").order("created_at",{ascending:false}),db.from("customer_extra_details").select("*")]);if(c.error){alert("Database error: "+c.error.message);return}customers=c.data||[];extras={};(x.data||[]).forEach(r=>extras[r.customer_id]=r);$("statCustomers").textContent=customers.length;$("statLoans").textContent=customers.filter(c=>Number(extras[c.id]?.details?.loan?.amount)>0).length;$("statLoanValue").textContent=money(customers.reduce((sum,c)=>sum+Number(extras[c.id]?.details?.loan?.amount||0),0));$("statWarranty").textContent=customers.filter(c=>extras[c.id]?.details?.warranty).length;renderCustomers();renderLoans();renderLoanAlerts();renderRecent();$("reportSummary").textContent=`Customers: ${customers.length} | Loan portfolio: ${$("statLoanValue").textContent}`}
+async function loadData(){let [c,x]=await Promise.all([db.from("customers").select("*").order("created_at",{ascending:false}),db.from("customer_extra_details").select("*")]);if(c.error){alert("Database error: "+c.error.message);return}customers=c.data||[];extras={};(x.data||[]).forEach(r=>extras[r.customer_id]=r);$("statCustomers").textContent=customers.length;$("statWarranty").textContent=customers.filter(c=>extras[c.id]?.details?.warranty).length;renderCustomers();renderLoans();renderLoanAlerts();renderRecent();$("reportSummary").textContent=`Customers: ${customers.length} | Warranty records: ${$("statWarranty").textContent}`}
 // Connect the customer form submit button to the save function.
 $("customerForm").addEventListener("submit", saveCustomer);
 function exportCustomers(){let lines=[["Code","Name","Phone","NIC","Email","Address"],...customers.map(c=>[c.customer_code,c.full_name,c.phone,c.nic_number,c.email,c.address])];let csv=lines.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="skymax-customers.csv";a.click();URL.revokeObjectURL(a.href)}
