@@ -1,3 +1,5 @@
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,100 +9,90 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --navy:#061a33;--navy2:#0a2e52;--blue:#087bd4;--cyan:#06b6d4;--gold:#ffb703;
-  --ink:#13293d;--muted:#60758c;--bg:#eef5fc;--line:#dce7f2;--white:#ffffff;
-  --green:#0ea46f;--red:#e11d48;--purple:#7c3aed;--orange:#f97316;
-  --shadow:0 14px 36px rgba(7,35,66,.09);
+  --navy:#061b33;--blue:#087bd4;--cyan:#0fb5c9;--gold:#ffb703;--emerald:#10b981;
+  --violet:#7c3aed;--rose:#e11d48;--ink:#132a42;--muted:#60758c;--bg:#eef5fc;
+  --line:#dbe7f3;--white:#fff;--shadow:0 14px 36px rgba(7,35,66,.1);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
   margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);min-height:100vh;
   background:
-    radial-gradient(circle at 8% 12%,rgba(6,182,212,.14),transparent 32%),
-    radial-gradient(circle at 92% 8%,rgba(255,183,3,.16),transparent 30%),
-    radial-gradient(circle at 82% 88%,rgba(124,58,237,.09),transparent 32%),
-    linear-gradient(145deg,#f4f9ff,#e9f2fb);
+    radial-gradient(circle at 12% 10%,rgba(15,181,201,.14),transparent 32%),
+    radial-gradient(circle at 90% 8%,rgba(255,183,3,.14),transparent 30%),
+    linear-gradient(145deg,#edf5fd,#e4f0fb 55%,#f6fafe);
 }
 button,input,select,textarea{font:inherit}
-button{border:0;cursor:pointer;border-radius:11px;padding:11px 16px;font-weight:700;background:linear-gradient(110deg,#087bd4,#0284c7);color:#fff;transition:.18s;box-shadow:0 4px 12px rgba(8,123,212,.22)}
+button{border:0;cursor:pointer;border-radius:11px;padding:11px 16px;font-weight:700;background:linear-gradient(115deg,#087bd4,#0659a3);color:#fff;transition:.18s;box-shadow:0 4px 14px rgba(8,100,173,.22)}
 button:hover{filter:brightness(1.07);transform:translateY(-1px)}
 button:disabled{opacity:.55;cursor:not-allowed;transform:none}
-.btn-light{background:#edf4fb;color:#163c5e;border:1px solid #d5e4f2;box-shadow:none}
-.btn-dark{background:linear-gradient(110deg,#061a33,#0f355c)}
-.btn-gold{background:linear-gradient(110deg,#ffd13b,#f59e0b);color:#152c44;box-shadow:0 4px 12px rgba(245,158,11,.28)}
-.btn-red{background:#fff1f2;color:#be123c;border:1px solid #fecdd3;box-shadow:none}
+.btn-light{background:#edf4fc;color:#153d61;border:1px solid #d3e3f2;box-shadow:none}
+.btn-dark{background:linear-gradient(115deg,#0a294a,#061b33)}
+.btn-gold{background:linear-gradient(115deg,#ffd13b,#f59e0b);color:#142b43;box-shadow:0 4px 14px rgba(245,158,11,.28)}
+.btn-red{background:#fff0f2;color:#be123c;border:1px solid #fecdd3;box-shadow:none}
 .btn-green{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;box-shadow:none}
 .hidden{display:none!important}
 
-/* Colorful Solar Sunset & Panel Background Artwork */
+/* Colourful Solar Farm Sunset Background */
 .login-wrap{
   min-height:100vh;display:grid;place-items:center;padding:20px;
   background:
-    linear-gradient(120deg,rgba(6,26,51,.78),rgba(8,95,148,.62) 55%,rgba(14,116,144,.68)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 800'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2305162b'/%3E%3Cstop offset='40%25' stop-color='%230a4678'/%3E%3Cstop offset='75%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3CradialGradient id='sun' cx='78%25' cy='26%25' r='36%25'%3E%3Cstop offset='0%25' stop-color='%23fff7ae'/%3E%3Cstop offset='25%25' stop-color='%23ffc629' stop-opacity='.8'/%3E%3Cstop offset='60%25' stop-color='%23f97316' stop-opacity='.25'/%3E%3Cstop offset='100%25' stop-color='%23f97316' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='panel' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d47a1'/%3E%3Cstop offset='100%25' stop-color='%23031d3d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='800' fill='url(%23sky)'/%3E%3Crect width='1440' height='800' fill='url(%23sun)'/%3E%3Ccircle cx='1120' cy='208' r='58' fill='%23ffe680'/%3E%3Cpath d='M0 530 Q260 440 540 500 T1080 460 T1440 490 L1440 800 L0 800 Z' fill='%23082f49' opacity='.85'/%3E%3Cpath d='M0 600 Q380 510 760 580 T1440 540 L1440 800 L0 800 Z' fill='%2304172b'/%3E%3Cg stroke='%2338bdf8' stroke-width='2.5' fill='url(%23panel)'%3E%3Cpolygon points='120,730 270,565 610,565 510,730'/%3E%3Cpolygon points='580,730 700,565 1040,565 960,730'/%3E%3Cpolygon points='1030,730 1120,565 1380,565 1320,730'/%3E%3C/g%3E%3Cg stroke='%237dd3fc' stroke-width='1.5' opacity='.75'%3E%3Cline x1='195' y1='648' x2='560' y2='648'/%3E%3Cline x1='640' y1='648' x2='1000' y2='648'/%3E%3Cline x1='1075' y1='648' x2='1350' y2='648'/%3E%3Cline x1='260' y1='565' x2='180' y2='730'/%3E%3Cline x1='380' y1='565' x2='300' y2='730'/%3E%3Cline x1='500' y1='565' x2='420' y2='730'/%3E%3Cline x1='780' y1='565' x2='700' y2='730'/%3E%3Cline x1='910' y1='565' x2='830' y2='730'/%3E%3Cline x1='1210' y1='565' x2='1145' y2='730'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;
+    linear-gradient(125deg,rgba(5,24,48,.76),rgba(10,74,122,.64),rgba(15,135,148,.58)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 800'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23051e3e'/%3E%3Cstop offset='40%25' stop-color='%230c5794'/%3E%3Cstop offset='75%25' stop-color='%2316a3b8'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3CradialGradient id='sun' cx='82%25' cy='22%25' r='36%25'%3E%3Cstop offset='0%25' stop-color='%23fff3b0'/%3E%3Cstop offset='28%25' stop-color='%23ffb703' stop-opacity='.65'/%3E%3Cstop offset='65%25' stop-color='%23fb8500' stop-opacity='.18'/%3E%3Cstop offset='100%25' stop-color='%23fb8500' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='panel' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23073b6e'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='800' fill='url(%23sky)'/%3E%3Crect width='1440' height='800' fill='url(%23sun)'/%3E%3Ccircle cx='1180' cy='175' r='62' fill='%23ffe680'/%3E%3Cpath d='M0 530 Q310 420 670 500 T1440 460 L1440 800 L0 800 Z' fill='%23064e3b' opacity='.72'/%3E%3Cpath d='M0 600 Q420 510 860 580 T1440 545 L1440 800 L0 800 Z' fill='%23042f2e' opacity='.9'/%3E%3Cg stroke='%237dd3fc' stroke-width='2.5' fill='url(%23panel)'%3E%3Cpolygon points='100,740 240,575 610,575 500,740'/%3E%3Cpolygon points='630,740 755,575 1130,575 1030,740'/%3E%3Cpolygon points='1150,740 1250,595 1440,595 1440,740'/%3E%3Cline x1='170' y1='657' x2='555' y2='657'/%3E%3Cline x1='330' y1='575' x2='230' y2='740'/%3E%3Cline x1='455' y1='575' x2='355' y2='740'/%3E%3Cline x1='692' y1='657' x2='1080' y2='657'/%3E%3Cline x1='850' y1='575' x2='755' y2='740'/%3E%3Cline x1='980' y1='575' x2='890' y2='740'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;
 }
-.login-card{width:min(420px,100%);background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.7);border-radius:24px;padding:32px;box-shadow:0 28px 80px rgba(0,18,38,.5);backdrop-filter:blur(12px)}
-.login-logo{display:block;width:88px;height:88px;margin:0 auto 12px}
-.login-card h1{text-align:center;font-size:22px;margin:0;color:var(--navy);letter-spacing:.8px}
-.login-card p{text-align:center;color:var(--muted);font-size:11px;margin:6px 0 22px;letter-spacing:1.3px;font-weight:700}
+.login-card{width:min(425px,100%);background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);border-radius:24px;padding:32px;box-shadow:0 28px 80px rgba(0,18,38,.45)}
+.login-logo{display:block;width:90px;height:90px;margin:0 auto 12px}
+.login-card h1{text-align:center;font-size:23px;margin:0;background:linear-gradient(90deg,#061b33,#087bd4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;letter-spacing:.8px}
+.login-card p{text-align:center;color:var(--muted);font-size:11px;margin:6px 0 22px;letter-spacing:1.4px;font-weight:700}
 
 /* Header & Sidebar */
 header{
   height:76px;padding:0 clamp(14px,2.5vw,34px);
-  background:linear-gradient(100deg,#04182d 0%,#083d6b 48%,#087bd4 85%,#06b6d4 100%);
+  background:linear-gradient(100deg,#051933 0%,#084b83 55%,#0fb5c9 100%);
   color:#fff;display:flex;align-items:center;justify-content:space-between;
-  position:sticky;top:0;z-index:25;box-shadow:0 8px 28px rgba(4,24,45,.25);
-  border-bottom:2px solid rgba(255,198,41,.35);
+  position:sticky;top:0;z-index:25;box-shadow:0 8px 28px rgba(4,24,45,.24);
 }
 .brand{display:flex;align-items:center;gap:13px}
 .brand svg{width:46px;height:46px;background:#fff;border-radius:13px;padding:4px;box-shadow:0 4px 12px rgba(0,0,0,.22)}
 .brand strong{font-size:17px;letter-spacing:1.2px;font-weight:900}
-.brand small{display:block;color:#d6f1ff;font-size:9px;letter-spacing:1.8px;margin-top:2px}
+.brand small{display:block;color:#d0f0fc;font-size:9px;letter-spacing:1.8px;margin-top:2px}
 .head-right{display:flex;gap:10px;align-items:center}
-.head-right span{font-size:12px;color:#e0f2fe;font-weight:600}
-.head-right button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;padding:9px 14px;box-shadow:none}
+.head-right span{font-size:12px;color:#e0f4ff;font-weight:600}
+.head-right button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.38);color:#fff;padding:9px 14px;box-shadow:none}
 
-.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:calc(100vh - 76px)}
-aside{
-  background:linear-gradient(180deg,#061d35,#082d4e 60%,#04172b);
-  color:#d5e4f0;padding:22px 14px;display:flex;flex-direction:column;gap:6px;
-  box-shadow:8px 0 28px rgba(6,43,80,.12);
-}
-aside .nav-label{font-size:9px;color:#7dd3fc;letter-spacing:1.9px;font-weight:800;padding:15px 12px 6px}
-aside button{background:transparent;color:#cde0f0;text-align:left;display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:11px;font-size:13px;font-weight:650;box-shadow:none;border:1px solid transparent}
-aside button.active,aside button:hover{background:linear-gradient(100deg,#087bd4,#06b6d4);border-color:rgba(255,255,255,.22);color:#fff;transform:translateX(2px);box-shadow:0 6px 18px rgba(6,182,212,.28)}
+.shell{display:grid;grid-template-columns:254px minmax(0,1fr);min-height:calc(100vh - 76px)}
+aside{background:linear-gradient(180deg,#061d35,#083056 60%,#04172b);color:#d5e4f0;padding:20px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:8px 0 28px rgba(6,43,80,.12)}
+aside .nav-label{font-size:9px;color:#82b3d6;letter-spacing:1.9px;font-weight:800;padding:14px 12px 6px}
+aside button{background:transparent;color:#c9dceb;text-align:left;display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:11px;font-size:13px;font-weight:650;box-shadow:none;border:1px solid transparent}
+aside button.active,aside button:hover{background:linear-gradient(100deg,#087bd4,#0fb5c9);border-color:rgba(255,255,255,.22);color:#fff;transform:translateX(2px);box-shadow:0 6px 18px rgba(15,181,201,.28)}
 aside button .ico{width:20px;text-align:center;font-size:16px}
 
-main{padding:clamp(16px,2.4vw,32px);min-width:0;max-width:1620px;width:100%;margin:0 auto}
+main{padding:clamp(16px,2.4vw,30px);min-width:0;max-width:1620px;width:100%;margin:0 auto}
 .hero{
-  position:relative;overflow:hidden;border-radius:22px;padding:28px 32px;color:#fff;min-height:185px;
+  position:relative;overflow:hidden;border-radius:22px;padding:28px 32px;color:#fff;min-height:178px;
   display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px;
-  border:1px solid rgba(255,255,255,.32);box-shadow:0 18px 42px rgba(6,52,90,.24);
+  border:1px solid rgba(255,255,255,.32);box-shadow:0 18px 40px rgba(6,52,90,.24);
   background:
-    linear-gradient(100deg,rgba(5,22,43,.84),rgba(8,95,148,.62) 60%,rgba(245,158,11,.36)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23051b34'/%3E%3Cstop offset='55%25' stop-color='%230c6fa8'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3CradialGradient id='s' cx='86%25' cy='28%25' r='42%25'%3E%3Cstop offset='0%25' stop-color='%23fff3a1'/%3E%3Cstop offset='35%25' stop-color='%23ffc629' stop-opacity='.55'/%3E%3Cstop offset='100%25' stop-color='%23ff9800' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='p' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%23062447'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23g)'/%3E%3Crect width='1200' height='400' fill='url(%23s)'/%3E%3Ccircle cx='1030' cy='112' r='42' fill='%23ffe680'/%3E%3Cpath d='M0 295 Q280 230 580 285 T1200 250 L1200 400 L0 400 Z' fill='%23062b49' opacity='.8'/%3E%3Cpath d='M0 330 Q350 285 720 325 T1200 300 L1200 400 L0 400 Z' fill='%2304172b'/%3E%3Cg stroke='%2338bdf8' stroke-width='2' fill='url(%23p)'%3E%3Cpolygon points='580,388 680,265 950,265 875,388'/%3E%3Cpolygon points='910,388 990,265 1170,265 1110,388'/%3E%3C/g%3E%3Cg stroke='%23bae6fd' stroke-width='1.5' opacity='.75'%3E%3Cline x1='630' y1='326' x2='912' y2='326'/%3E%3Cline x1='760' y1='265' x2='685' y2='388'/%3E%3Cline x1='855' y1='265' x2='780' y2='388'/%3E%3Cline x1='950' y1='326' x2='1140' y2='326'/%3E%3Cline x1='1075' y1='265' x2='1010' y2='388'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;
+    linear-gradient(100deg,rgba(4,24,48,.82),rgba(8,82,135,.68),rgba(15,148,162,.52)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23062447'/%3E%3Cstop offset='55%25' stop-color='%230d6eb3'/%3E%3Cstop offset='100%25' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3CradialGradient id='s' cx='84%25' cy='28%25' r='38%25'%3E%3Cstop offset='0%25' stop-color='%23fff3b0'/%3E%3Cstop offset='35%25' stop-color='%23ffb703' stop-opacity='.55'/%3E%3Cstop offset='100%25' stop-color='%23ffb703' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23g)'/%3E%3Crect width='1200' height='400' fill='url(%23s)'/%3E%3Ccircle cx='1008' cy='112' r='42' fill='%23ffe680'/%3E%3Cpath d='M0 295 Q300 230 620 285 T1200 250 L1200 400 L0 400 Z' fill='%23065f46' opacity='.72'/%3E%3Cg stroke='%237dd3fc' stroke-width='2.2' fill='%23073f70'%3E%3Cpolygon points='580,385 680,260 950,260 875,385'/%3E%3Cpolygon points='910,385 995,260 1200,260 1160,385'/%3E%3Cline x1='630' y1='322' x2='912' y2='322'/%3E%3Cline x1='745' y1='260' x2='665' y2='385'/%3E%3Cline x1='845' y1='260' x2='770' y2='385'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;
 }
-.hero h1{margin:0 0 8px;font-size:clamp(22px,3vw,31px);font-weight:900;letter-spacing:-.4px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
-.hero p{margin:0;color:#e8f6ff;font-size:13px;max-width:600px;line-height:1.6}
-.hero-mark{font-size:48px;filter:drop-shadow(0 4px 16px rgba(255,198,41,.65))}
+.hero h1{margin:0 0 8px;font-size:clamp(22px,3vw,31px);font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero p{margin:0;color:#e6f6ff;font-size:13px;max-width:590px;line-height:1.6}
+.hero-mark{font-size:48px;filter:drop-shadow(0 4px 16px rgba(255,198,41,.6))}
 
-/* Colorful Cards & Panels */
+/* Colourful KPI Cards */
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
-.stat{
-  padding:18px;border-radius:18px;color:#fff;display:flex;gap:14px;align-items:center;
-  transition:.2s;box-shadow:0 12px 26px rgba(8,35,66,.16);
-}
+.stat{padding:18px;border-radius:18px;color:#fff;display:flex;gap:14px;align-items:center;transition:.2s;box-shadow:0 12px 28px rgba(7,35,66,.16)}
 .stat:hover{transform:translateY(-3px)}
-.stat.c-blue{background:linear-gradient(135deg,#0284c7,#0369a1)}
-.stat.c-purple{background:linear-gradient(135deg,#7c3aed,#5b21b6)}
-.stat.c-amber{background:linear-gradient(135deg,#f59e0b,#d97706)}
-.stat.c-emerald{background:linear-gradient(135deg,#10b981,#047857)}
-.stat .symbol{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;font-size:21px;flex-shrink:0}
-.stat small{display:block;color:rgba(255,255,255,.88);font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
-.stat strong{display:block;font-size:20px;margin-top:4px;color:#fff;font-weight:900}
+.stat.c-blue{background:linear-gradient(135deg,#087bd4,#064c8f)}
+.stat.c-green{background:linear-gradient(135deg,#10b981,#047857)}
+.stat.c-gold{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.stat.c-purple{background:linear-gradient(135deg,#8b5cf6,#5b21b6)}
+.stat .symbol{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.stat small{display:block;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;opacity:.92}
+.stat strong{display:block;font-size:20px;margin-top:4px;font-weight:900}
 
-.panel,.category{background:linear-gradient(145deg,#ffffff,#f9fcff);border:1px solid #dfeaf4;border-radius:18px;box-shadow:var(--shadow)}
+.panel,.category{background:linear-gradient(145deg,#fff,#fbfdff);border:1px solid #dfeaf4;border-radius:18px;box-shadow:var(--shadow)}
 .panel{padding:22px;margin-bottom:18px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .panel h2,.panel h3{margin:0;color:#0e3353;font-weight:850}
@@ -109,84 +101,74 @@ main{padding:clamp(16px,2.4vw,32px);min-width:0;max-width:1620px;width:100%;marg
 
 .category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
 .category{padding:18px;text-align:left;cursor:pointer;transition:.2s;border-top:4px solid var(--blue)}
-.category:nth-child(2){border-top-color:var(--gold)}
-.category:nth-child(3){border-top-color:var(--green)}
-.category:nth-child(4){border-top-color:var(--cyan)}
-.category:nth-child(5){border-top-color:#6366f1}
-.category:nth-child(6){border-top-color:var(--red)}
-.category:nth-child(7){border-top-color:var(--purple)}
-.category:nth-child(8){border-top-color:var(--orange)}
+.category:nth-child(2){border-top-color:var(--gold)}.category:nth-child(3){border-top-color:var(--emerald)}
+.category:nth-child(4){border-top-color:var(--cyan)}.category:nth-child(5){border-top-color:var(--violet)}
+.category:nth-child(6){border-top-color:var(--rose)}.category:nth-child(7){border-top-color:#0284c7}.category:nth-child(8){border-top-color:#059669}
 .category:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(8,85,145,.14)}
-.category .symbol{width:42px;height:42px;border-radius:13px;background:#eaf4ff;color:var(--blue);display:grid;place-items:center;font-size:21px;margin-bottom:10px}
-.category:nth-child(2) .symbol{background:#fef3c7;color:#d97706}
-.category:nth-child(3) .symbol{background:#d1fae5;color:#047857}
-.category:nth-child(4) .symbol{background:#cffafe;color:#0e7490}
-.category:nth-child(5) .symbol{background:#e0e7ff;color:#4338ca}
-.category:nth-child(6) .symbol{background:#ffe4e6;color:#be123c}
-.category:nth-child(7) .symbol{background:#ede9fe;color:#6d28d9}
-.category:nth-child(8) .symbol{background:#ffedd5;color:#c2410c}
+.category .symbol{width:42px;height:42px;border-radius:13px;background:#eef6ff;display:grid;place-items:center;font-size:21px;margin-bottom:10px}
 .category strong{display:block;font-size:13px;color:var(--navy)}
 .category small{color:var(--muted);font-size:11px;display:block;margin-top:4px}
 
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-.toolbar input,.toolbar select{margin-bottom:0;max-width:280px}
+.toolbar input,.toolbar select{margin-bottom:0;max-width:260px}
 .toolbar .search{flex:1;min-width:220px;max-width:380px}
 
 /* Forms */
-label{display:block;font-size:10px;font-weight:800;color:#3c5872;margin:0 0 6px;letter-spacing:.5px;text-transform:uppercase}
-input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d7e3ee;border-radius:10px;background:#fbfdff;color:var(--ink);outline:none;margin-bottom:12px;transition:.18s}
-input:focus,select:focus,textarea:focus{border-color:#087bd4;box-shadow:0 0 0 3px rgba(8,123,212,.14);background:#fff}
+label{display:block;font-size:10px;font-weight:800;color:#385673;margin:0 0 6px;letter-spacing:.5px;text-transform:uppercase}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d5e2ee;border-radius:10px;background:#fbfdff;color:var(--ink);outline:none;margin-bottom:12px;transition:.18s}
+input:focus,select:focus,textarea:focus{border-color:#0fb5c9;box-shadow:0 0 0 3px rgba(15,181,201,.15);background:#fff}
 textarea{min-height:74px;resize:vertical}
-.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
-.quick-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin:14px 0}
+.form-grid,.quick-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+.quick-form{margin:14px 0}
 .span2,.wide{grid-column:span 2}
 .span3,.full{grid-column:1/-1}
-.section-title{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:4px 0 11px;margin:18px 0 14px}
+.section-title{display:flex;align-items:center;gap:10px;border-bottom:2px solid #e7f0f8;padding:4px 0 11px;margin:18px 0 14px}
 .section-title:first-child{margin-top:0}
-.section-title .round{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0369a1;display:grid;place-items:center;flex-shrink:0}
+.section-title .round{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#e0f2fe,#cffafe);color:var(--blue);display:grid;place-items:center;flex-shrink:0}
 .section-title h3{font-size:14px;margin:0}
 .section-title small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
 .check-row{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 14px}
-.check-card{display:flex;align-items:center;gap:8px;border:1px solid #d7e4ef;padding:11px 14px;border-radius:11px;background:#fbfdff;font-size:12px;font-weight:700;cursor:pointer;text-transform:none;margin:0}
+.check-card{display:flex;align-items:center;gap:8px;border:1px solid #d7e4ef;padding:11px 14px;border-radius:11px;background:#f8fbff;font-size:12px;font-weight:700;cursor:pointer;text-transform:none;margin:0}
 .check-card input{width:auto;margin:0;accent-color:var(--blue)}
-.system-box{background:#f7fbff;border:1px solid #d9e8f5;border-radius:13px;padding:16px;margin:10px 0 14px}
-.system-box h4{margin:0 0 12px;font-size:12px;color:#0369a1;letter-spacing:.6px}
+.system-box{background:#f7fbff;border:1px solid #dce8f4;border-radius:13px;padding:16px;margin:10px 0 14px}
+.system-box h4{margin:0 0 12px;font-size:12px;color:#0a588a;letter-spacing:.6px}
 .form-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end;padding-top:14px;border-top:1px solid var(--line);margin-top:10px}
 
-/* Tables & Status Pills */
-.table-wrap{overflow:auto;border:1px solid #e4edf5;border-radius:13px;background:#fff}
-table{border-collapse:collapse;width:100%;min-width:700px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #edf2f7;font-size:12px;vertical-align:middle}
-th{color:#1e4068;background:linear-gradient(180deg,#edf6ff,#e4effa);font-size:10px;letter-spacing:.8px;text-transform:uppercase;font-weight:800}
+/* Tables & Pills */
+.table-wrap{overflow:auto;border:1px solid #e2ecf5;border-radius:13px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #edf2f7;font-size:12px}
+th{color:#154368;background:linear-gradient(90deg,#eaf4fd,#eef9fb);font-size:10px;letter-spacing:.8px;text-transform:uppercase;font-weight:800}
 tbody tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#f4faff}
+tbody tr:hover{background:#f5fafe}
 .pill{display:inline-block;padding:4px 10px;border-radius:20px;background:#e0f2fe;color:#0369a1;font-size:10px;font-weight:800;border:1px solid #bae6fd}
-.pill.green{background:#dcfce7;color:#15803d;border-color:#86efac}
-.pill.red{background:#ffe4e6;color:#be123c;border-color:#fda4af}
-.pill.gold{background:#fef3c7;color:#b45309;border-color:#fcd34d}
+.pill.green{background:#dcfce7;color:#15803d;border-color:#bbf7d0}
+.pill.gold{background:#fef3c7;color:#b45309;border-color:#fde68a}
+.pill.red{background:#ffe4e6;color:#be123c;border-color:#fecdd3}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .actions button{padding:7px 10px;font-size:11px}
 
 .notice{padding:12px 14px;background:#fff8e5;border:1px solid #f4de9d;color:#735300;border-radius:11px;font-size:12px;margin-bottom:14px}
 .reminder-card{border-left:4px solid var(--gold);padding:12px 14px;background:#fffaf0;border-radius:10px;margin:8px 0;border-top:1px solid #f5e8c6;border-right:1px solid #f5e8c6;border-bottom:1px solid #f5e8c6}
-.reminder-card.expired{border-left-color:var(--red);background:#fff1f2;border-color:#fecdd3;border-left-width:4px}
+.reminder-card.expired{border-left-color:var(--rose);background:#fff5f6;border-color:#fecdd3}
 .empty{text-align:center;color:var(--muted);padding:26px;font-size:13px}
 .profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.detail{background:#f7fafd;padding:12px;border-radius:10px;border:1px solid #e6eef5}
+.detail{background:#f7fbff;padding:12px;border-radius:10px;border:1px solid #e3edf6}
 .detail small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:700}
 .detail strong{font-size:12px;display:block;margin-top:4px;overflow-wrap:anywhere;color:var(--navy)}
 .file-drop{border:1px dashed #9bb3c8;background:#f7fbff;padding:18px;border-radius:12px;margin:12px 0}
 .inline-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
+/* Employee KPI */
 .employee-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .employee-kpi{border-radius:16px;padding:18px;color:#fff;box-shadow:0 10px 24px rgba(9,43,75,.14)}
 .employee-kpi b{display:block;font-size:11px;opacity:.92;letter-spacing:.6px}
 .employee-kpi strong{display:block;font-size:22px;margin-top:8px}
-.employee-kpi.blue{background:linear-gradient(135deg,#0284c7,#0369a1)}
+.employee-kpi.blue{background:linear-gradient(135deg,#0878d1,#064b91)}
 .employee-kpi.green{background:linear-gradient(135deg,#10b981,#047857)}
 .employee-kpi.orange{background:linear-gradient(135deg,#f59e0b,#d97706)}
-.employee-kpi.purple{background:linear-gradient(135deg,#7c3aed,#5b21b6)}
-.employee-net{color:#047857;font-weight:800}
+.employee-kpi.purple{background:linear-gradient(135deg,#8b5cf6,#5b21b6)}
+.employee-net{color:#087a54;font-weight:800}
 
 @media(max-width:1050px){
   .grid,.category-grid,.employee-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -221,16 +203,16 @@ tbody tr:hover{background:#f4faff}
 <div id="loginView" class="login-wrap">
   <div class="login-card">
     <svg class="login-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="50" cy="50" r="46" fill="#061a33" stroke="#ffb703" stroke-width="4"/>
-      <circle cx="50" cy="36" r="14" fill="#ffb703"/>
+      <circle cx="50" cy="50" r="46" fill="#061b33" stroke="#ffb703" stroke-width="4"/>
+      <circle cx="50" cy="35" r="14" fill="#ffb703"/>
       <g stroke="#ffb703" stroke-width="3" stroke-linecap="round">
-        <line x1="50" y1="12" x2="50" y2="17"/><line x1="28" y1="22" x2="32" y2="26"/>
-        <line x1="72" y1="22" x2="68" y2="26"/><line x1="20" y1="38" x2="26" y2="38"/>
-        <line x1="80" y1="38" x2="74" y2="38"/>
+        <line x1="50" y1="11" x2="50" y2="16"/><line x1="28" y1="21" x2="32" y2="25"/>
+        <line x1="72" y1="21" x2="68" y2="25"/><line x1="20" y1="36" x2="26" y2="36"/>
+        <line x1="80" y1="36" x2="74" y2="36"/>
       </g>
-      <polygon points="20,76 32,54 68,54 80,76" fill="#087bd4" stroke="#38bdf8" stroke-width="2.5"/>
-      <line x1="26" y1="65" x2="74" y2="65" stroke="#38bdf8" stroke-width="1.8"/>
-      <line x1="50" y1="54" x2="50" y2="76" stroke="#38bdf8" stroke-width="1.8"/>
+      <polygon points="19,76 31,53 69,53 81,76" fill="#087bd4" stroke="#5ce1e6" stroke-width="2.5"/>
+      <line x1="25" y1="64" x2="75" y2="64" stroke="#5ce1e6" stroke-width="1.8"/>
+      <line x1="50" y1="53" x2="50" y2="76" stroke="#5ce1e6" stroke-width="1.8"/>
     </svg>
     <h1>SKY MAX SOLAR</h1>
     <p>ENGINEERING · MANAGEMENT PORTAL</p>
@@ -239,9 +221,9 @@ tbody tr:hover{background:#f4faff}
       <input id="email" type="email" autocomplete="username" required placeholder="Enter your email">
       <label>Password</label>
       <input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
-      <button style="width:100%;margin-top:6px">🔒 Secure Login</button>
+      <button type="submit" id="loginBtn" style="width:100%;margin-top:6px">🔒 Secure Login</button>
     </form>
-    <p id="loginMsg" style="margin-bottom:0;color:var(--red)"></p>
+    <p id="loginMsg" style="margin-bottom:0;color:var(--rose);font-weight:700"></p>
   </div>
 </div>
 
@@ -250,9 +232,9 @@ tbody tr:hover{background:#f4faff}
   <header>
     <div class="brand">
       <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="50" cy="50" r="46" fill="#061a33" stroke="#ffb703" stroke-width="5"/>
+        <circle cx="50" cy="50" r="46" fill="#061b33" stroke="#ffb703" stroke-width="5"/>
         <circle cx="50" cy="36" r="14" fill="#ffb703"/>
-        <polygon points="20,76 32,54 68,54 80,76" fill="#087bd4" stroke="#38bdf8" stroke-width="3"/>
+        <polygon points="20,76 32,54 68,54 80,76" fill="#087bd4" stroke="#5ce1e6" stroke-width="3"/>
       </svg>
       <div><strong>SKY MAX SOLAR</strong><small>ENGINEERING · MANAGEMENT SYSTEM</small></div>
     </div>
@@ -291,13 +273,13 @@ tbody tr:hover{background:#f4faff}
       <!-- DASHBOARD -->
       <section id="page-dashboard" class="page">
         <div id="unassignedBanner" class="notice hidden">
-          ⚠️ <strong>Account Pending Role Assignment:</strong> ඔබගේ ගිණුමට තවම Branch එකක් හෝ Role එකක් ලබා දී නැත. කරුණාකර ආයතනයේ Owner හට දන්වන්න. (Your Auth UUID: <b id="dashUuid"></b>)
+          ⚠️ <strong>Account Pending Role Assignment:</strong> ඔබගේ ගිණුමට තවම Branch එකක් හෝ Role එකක් ලබා දී නැත. (Your Auth UUID: <b id="dashUuid"></b>)
         </div>
         <div class="grid">
           <div class="stat c-blue"><div class="symbol">♙</div><div><small>Total Customers</small><strong id="statCustomers">0</strong></div></div>
-          <div class="stat c-purple"><div class="symbol">▤</div><div><small>Active Loans</small><strong id="statLoans">0</strong></div></div>
-          <div class="stat c-amber"><div class="symbol">💰</div><div><small>Loan Balance Due</small><strong id="statOutstanding">Rs. 0.00</strong></div></div>
-          <div class="stat c-emerald"><div class="symbol">◇</div><div><small>Warranties (Expired)</small><strong id="statWarranty">0</strong></div></div>
+          <div class="stat c-green"><div class="symbol">▤</div><div><small>Active Loan Customers</small><strong id="statLoans">0</strong></div></div>
+          <div class="stat c-gold"><div class="symbol">💰</div><div><small>Loan Balance Due</small><strong id="statOutstanding">Rs. 0.00</strong></div></div>
+          <div class="stat c-purple"><div class="symbol">◇</div><div><small>Warranty Records</small><strong id="statWarranty">0</strong></div></div>
         </div>
 
         <div class="panel">
@@ -305,7 +287,7 @@ tbody tr:hover{background:#f4faff}
           <div class="category-grid">
             <div class="category" onclick="go('customers',document.querySelector('[data-page=customers]'))"><div class="symbol">♙</div><strong>Customers</strong><small>Profiles & installations</small></div>
             <div class="category" onclick="go('loans',document.querySelector('[data-page=loans]'))"><div class="symbol">▤</div><strong>Loans & Payments</strong><small>Interest, cheques & installments</small></div>
-            <div class="category" onclick="go('warranty',document.querySelector('[data-page=warranty]'))"><div class="symbol">◇</div><strong>Warranty</strong><small>Active & expired warranties</small></div>
+            <div class="category" onclick="go('warranty',document.querySelector('[data-page=warranty]'))"><div class="symbol">◇</div><strong>Warranty</strong><small>Check Active & ඉවරයි status</small></div>
             <div class="category" onclick="go('service',document.querySelector('[data-page=service]'))"><div class="symbol">⚙</div><strong>Service</strong><small>Service history</small></div>
             <div class="category" onclick="go('invoices',document.querySelector('[data-page=invoices]'))"><div class="symbol">▧</div><strong>Invoices</strong><small>Create & print invoices</small></div>
             <div class="category" onclick="go('reminders',document.querySelector('[data-page=reminders]'))"><div class="symbol">🔔</div><strong>Reminders</strong><small>Loan & warranty alerts</small></div>
@@ -315,7 +297,7 @@ tbody tr:hover{background:#f4faff}
         </div>
 
         <div class="panel">
-          <div class="panel-head"><div><h2>Reminder Center</h2><div class="muted">Upcoming loan installments due within 30 days</div></div><span class="pill gold">REMINDERS</span></div>
+          <div class="panel-head"><div><h2>Reminder Center</h2><div class="muted">Upcoming loan installments due within 30 days</div></div><span class="pill">REMINDERS</span></div>
           <div id="loanAlerts" class="empty">No upcoming loan reminders.</div>
         </div>
 
@@ -349,7 +331,7 @@ tbody tr:hover{background:#f4faff}
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Customer</th><th>Phone & NIC</th><th>Branch</th><th>Category</th><th>System & Warranty</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Customer</th><th>Phone & NIC</th><th>Branch</th><th>Category</th><th>System Types</th><th>Actions</th></tr></thead>
                 <tbody id="customerRows"></tbody>
               </table>
             </div>
@@ -526,12 +508,12 @@ tbody tr:hover{background:#f4faff}
       <section id="page-warranty" class="page hidden">
         <div class="panel">
           <div class="panel-head">
-            <div><h2>Warranty Records</h2><div class="muted">Warranty කාලය අවසන් වූ විට එතන ඉස්සරහින් <b>"ඉවරයි"</b> ලෙස රතු පාටින් පෙන්වයි.</div></div>
-            <div class="inline-actions">
-              <span class="pill green">Active</span>
-              <span class="pill gold">ළඟදී ඉවරයි</span>
-              <span class="pill red">ඉවරයි (Expired)</span>
-            </div>
+            <div><h2>Warranty Records</h2><div class="muted">Active & Expired (ඉවරයි) warranty status per customer.</div></div>
+            <select id="warrantyFilter" style="width:auto;margin:0" onchange="renderWarranty()">
+              <option value="all">සියලුම Warranties (All)</option>
+              <option value="expired">ඉවරයි (Expired Only)</option>
+              <option value="active">Active Only</option>
+            </select>
           </div>
           <div id="warrantyRows" class="empty">Loading warranty records…</div>
         </div>
@@ -577,7 +559,7 @@ tbody tr:hover{background:#f4faff}
       <section id="page-reminders" class="page hidden">
         <div class="panel">
           <h2>Reminder Center</h2>
-          <p class="muted">Automatic reminders for loan installments, expired/expiring warranties, and scheduled services.</p>
+          <p class="muted">Upcoming reminders & expired warranty alerts (ඉවරයි).</p>
           <div id="allReminders"></div>
         </div>
       </section>
@@ -699,7 +681,7 @@ tbody tr:hover{background:#f4faff}
 <script>
 const SUPABASE_URL="https://hihphmwemwaawvieelfq.supabase.co";
 const SUPABASE_KEY="sb_publishable_LFnQFBnv_nHsfXE6zT2QPw_uhrj-V1P";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const $=id=>document.getElementById(id);
 let user=null,customers=[],extras={},activeRole="unassigned",activeBranch=null;
 let employeeRecords=[],salaryRecords=[],petrolRecords=[];
@@ -850,57 +832,44 @@ async function saveCustomer(e){
   setTimeout(closeCustomerForm,850);
 }
 
-/* WARRANTY STATUS & EXPIRY HELPER */
-function warrantyStatus(startDate,years){
-  const y=Number(years)||0;
-  if(!startDate||y<=0)return {label:"—",cls:"",endText:"—",expired:false,soon:false,active:false};
-  const end=addMonthsSafe(startDate,Math.round(y*12));
-  if(!end)return {label:"—",cls:"",endText:"—",expired:false,soon:false,active:false};
-  const now=new Date();now.setHours(0,0,0,0);
-  const endMid=new Date(end);endMid.setHours(0,0,0,0);
-  const endText=dateText(endMid);
-  if(now>endMid)return {label:"ඉවරයි (Expired)",cls:"red",endText,expired:true,soon:false,active:false};
-  const diff=Math.ceil((endMid-now)/86400000);
-  if(diff<=30)return {label:`ළඟදී ඉවරයි (${diff}d)`,cls:"gold",endText,expired:false,soon:true,active:true};
-  return {label:"Active",cls:"green",endText,expired:false,soon:false,active:true};
-}
-function customerWarrantyStates(c,d){
-  const w=d.warranty||{},start=w.start_date||c.site_installation_date;
-  const p=warrantyStatus(start,w.panel_years);
-  const m=warrantyStatus(start,w.motor_years);
-  const s=warrantyStatus(start,w.service_years);
-  return {start,w,p,m,s,anyExpired:p.expired||m.expired||s.expired};
-}
-
 function renderCustomers(){
   if(activeRole==="staff"&&$("branchFilter")){$("branchFilter").value=activeBranch;$("branchFilter").disabled=true;}
   let q=val("customerSearch").toLowerCase(),branch=$("branchFilter")?.value||"all",type=$("typeFilter")?.value||"all";
   let rows=customers.filter(c=>{
-    let d=extras[c.id]?.details||{},t=d.customer_type||(Number(d.loan?.amount)>0?"loan":"cash"),b=c.branch_code||d.branch_code||"wellawaya";
+    let d=extras[c.id]?.details||{},t=d.customer_type||(Number(d.loan?.amount)>0?"loan":"cash"),b=String(c.branch_code||d.branch_code||"wellawaya").toLowerCase();
     let hay=[c.full_name,c.phone,c.customer_code,c.nic_number,d.loan?.cheque_number,d.systems?.offgrid?.panel_serials,d.systems?.ongrid?.panel_serials,d.systems?.water_pump?.panel_serials].join(" ").toLowerCase();
     return hay.includes(q)&&(branch==="all"||b===branch)&&(type==="all"||t===type);
   });
   $("customerRows").innerHTML=rows.map(c=>{
     let d=extras[c.id]?.details||{},s=d.systems||{},types=[s.offgrid&&"Off-grid",s.ongrid&&"On-grid",s.water_pump&&"Water Pump"].filter(Boolean).join(", ")||"Not specified";
-    let b=c.branch_code||d.branch_code||"wellawaya",t=d.customer_type||(Number(d.loan?.amount)>0?"loan":"cash");
-    let ws=customerWarrantyStates(c,d);
-    let wBadge=ws.anyExpired?' <span class="pill red" style="margin-top:4px">Warranty ඉවරයි</span>':"";
+    let b=String(c.branch_code||d.branch_code||"wellawaya").toLowerCase(),t=d.customer_type||(Number(d.loan?.amount)>0?"loan":"cash");
     return `<tr>
       <td><b>${esc(c.full_name)}</b><br><small style="color:var(--muted)">${esc(c.customer_code||"")}</small></td>
       <td>${esc(c.phone)}<br><small style="color:var(--muted)">NIC: ${esc(c.nic_number||"—")}</small></td>
       <td>${esc(b==="embilipitiya"?"Embilipitiya":"Wellawaya")}</td>
       <td><span class="pill ${t==="loan"?"gold":"green"}">${t==="loan"?"Loan":"Cash"}</span></td>
-      <td>${esc(types)}${wBadge}</td>
+      <td>${esc(types)}</td>
       <td><div class="actions"><button onclick="viewProfile('${esc(c.id)}')">Profile</button><button class="btn-light" onclick="editCustomer('${esc(c.id)}')">Edit</button></div></td>
     </tr>`;
   }).join("")||'<tr><td colspan="6" class="empty">No customers found.</td></tr>';
 }
 
 function detailCard(k,v){return `<div class="detail"><small>${esc(k)}</small><strong>${esc(v||"—")}</strong></div>`}
-function warrantyCard(k,years,st){
-  const badge=st.cls?`<span class="pill ${st.cls}" style="margin-left:6px">${esc(st.label)}</span>`:"";
-  return `<div class="detail"><small>${esc(k)}</small><strong>${esc(years??"—")} years ${badge}</strong><small style="margin-top:4px">End Date: ${esc(st.endText)}</small></div>`;
+function detailCardBadge(k,text,badge){return `<div class="detail"><small>${esc(k)}</small><strong>${esc(text||"—")} ${badge||""}</strong></div>`}
+
+function warrantyStatus(startDate,years){
+  const y=Number(years);
+  if(!startDate||!(y>0))return {text:(years??"—")+" yrs",badge:"",state:"none",end:null};
+  const end=addMonthsSafe(startDate,y*12);
+  if(!end)return {text:y+" yrs",badge:"",state:"none",end:null};
+  const now=new Date();now.setHours(0,0,0,0);
+  const endCmp=new Date(end);endCmp.setHours(0,0,0,0);
+  const remind=new Date(endCmp);remind.setMonth(remind.getMonth()-1);
+  if(now>endCmp)return {text:`${y} yrs (${dateText(end)})`,badge:`<span class="pill red">ඉවරයි</span>`,state:"expired",end};
+  if(now>=remind)return {text:`${y} yrs (${dateText(end)})`,badge:`<span class="pill gold">ළඟදීම ඉවරයි</span>`,state:"soon",end};
+  return {text:`${y} yrs (${dateText(end)})`,badge:`<span class="pill green">Active</span>`,state:"active",end};
 }
+
 function calcLoanTotals(d){
   const l=d.loan||{},principal=Number(l.amount)||0,rate=Number(l.interest_rate)||0;
   const totalPayable=Number(l.total_payable)||(principal+(principal*rate/100));
@@ -912,8 +881,10 @@ function calcLoanTotals(d){
 function viewProfile(id){
   $("profilePanel")?.remove();
   let c=customers.find(x=>x.id===id),d=extras[id]?.details||{};if(!c)return;
-  let systems=d.systems||{},g=d.guarantors||[],l=d.loan||{};
-  const lt=calcLoanTotals(d),ws=customerWarrantyStates(c,d);
+  let systems=d.systems||{},g=d.guarantors||[],l=d.loan||{},w=d.warranty||{};
+  const wStart=w.start_date||c.site_installation_date;
+  const wp=warrantyStatus(wStart,w.panel_years),wm=warrantyStatus(wStart,w.motor_years),ws=warrantyStatus(wStart,w.service_years);
+  const lt=calcLoanTotals(d);
   const isLoan=(d.customer_type||(Number(l.amount)>0?"loan":"cash"))==="loan";
   const formatSys=(k,v)=>{
     if(k==="offgrid")return `Panels: ${v.panel_count||0} | Inverter: ${v.inverter||"—"} | Battery: ${v.battery||"—"} | Serials: ${v.panel_serials||"—"}`;
@@ -944,13 +915,8 @@ function viewProfile(id){
     ${isLoan?`<h4>Installment Schedule</h4><div class="table-wrap" style="margin-bottom:14px"><table><thead><tr><th>Installment</th><th>Due Date</th><th>Reminder Date</th></tr></thead><tbody>${installmentSchedule(l).map(x=>`<tr><td>${x.number} of ${Number(l.installment_count)||6}</td><td>${dateText(x.due)}</td><td>${dateText(x.remind)}</td></tr>`).join("")||`<tr><td colspan="3">Add a loan start date to view schedule.</td></tr>`}</tbody></table></div>`:""}
     <h3>Guarantors</h3>
     <div class="profile-grid">${g.map((x,i)=>detailCard("Guarantor "+(i+1),[x.name,x.phone,x.nic,x.address].filter(Boolean).join(" · "))).join("")}</div>
-    <h3>Warranty</h3>
-    <div class="profile-grid">
-      ${warrantyCard("Panel Warranty",ws.w.panel_years,ws.p)}
-      ${warrantyCard("Inverter/Motor Warranty",ws.w.motor_years,ws.m)}
-      ${warrantyCard("Service Warranty",ws.w.service_years,ws.s)}
-      ${detailCard("Warranty Start",ws.start)}
-    </div>
+    <h3>Warranty Status</h3>
+    <div class="profile-grid">${detailCardBadge("Panel Warranty",wp.text,wp.badge)}${detailCardBadge("Inverter/Motor Warranty",wm.text,wm.badge)}${detailCardBadge("Service Warranty",ws.text,ws.badge)}${detailCard("Warranty Start",wStart)}</div>
     <h3>Service & Initial Invoice</h3>
     <div class="profile-grid">${detailCard("Initial Service",(d.initial_service?.date||"—")+" · "+(d.initial_service?.notes||"—"))}${detailCard("Initial Invoice",(d.initial_invoice?.number||"—")+" · "+(d.initial_invoice?.date||"—")+" · "+money(d.initial_invoice?.amount))}</div>
   `;
@@ -962,7 +928,7 @@ function editCustomer(id){
   let c=customers.find(x=>x.id===id),d=extras[id]?.details||{},s=d.systems||{},l=d.loan||{},g=d.guarantors||[],w=d.warranty||{};
   openCustomerForm();$("customerFormHeading").textContent="Edit Customer Profile";$("customerId").value=id;
   const put=(k,v)=>{if($(k))$(k).value=v??""};
-  put("customerCode",c.customer_code);put("customerBranch",c.branch_code||d.branch_code||"wellawaya");
+  put("customerCode",c.customer_code);put("customerBranch",String(c.branch_code||d.branch_code||"wellawaya").toLowerCase());
   if(activeRole==="staff")$("customerBranch").disabled=true;
   put("customerType",d.customer_type||(Number(l.amount)>0?"loan":"cash"));
   put("cashAdvance",d.cash?.advance);put("cashSecond",d.cash?.second_payment);put("cashThird",d.cash?.third_payment);put("cashTotal",d.cash?.total_amount);
@@ -1001,8 +967,8 @@ function renderLoans(){
     return `<tr>
       <td><b>${esc(c.full_name)}</b><br><small style="color:var(--muted)">${esc(c.phone)}</small></td>
       <td>${money(lt.totalPayable)}<br><small style="color:var(--muted)">Rate: ${lt.rate}%</small></td>
-      <td style="color:var(--green);font-weight:700">${money(lt.paid)}</td>
-      <td style="color:var(--red);font-weight:700">${money(lt.balance)}</td>
+      <td style="color:var(--emerald);font-weight:700">${money(lt.paid)}</td>
+      <td style="color:var(--rose);font-weight:700">${money(lt.balance)}</td>
       <td>${esc(l.start_date||"—")}</td>
       <td>${schedule?dateText(schedule.due):"Completed"}</td>
       <td>${esc(l.cheque_number||"—")}</td>
@@ -1012,7 +978,7 @@ function renderLoans(){
   const payList=[];
   loanCusts.forEach(c=>(extras[c.id]?.details?.loan_payments||[]).forEach(p=>payList.push({customer:c.full_name,customer_id:c.id,...p})));
   payList.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  $("loanPayRows").innerHTML=payList.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Method</th><th>Note</th></tr></thead><tbody>${payList.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.customer)}</td><td style="color:var(--green);font-weight:700">${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.note||"—")}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No loan payments recorded yet.</div>';
+  $("loanPayRows").innerHTML=payList.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Method</th><th>Note</th></tr></thead><tbody>${payList.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.customer)}</td><td style="color:var(--emerald);font-weight:700">${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.note||"—")}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No loan payments recorded yet.</div>';
 }
 
 async function saveLoanPayment(e){
@@ -1027,23 +993,25 @@ async function saveLoanPayment(e){
 }
 
 function renderWarranty(){
-  const rows=customers.filter(c=>extras[c.id]?.details?.warranty);
-  const cell=(yrs,st)=>{
-    if(!st.cls)return `${esc(yrs??"—")} yrs`;
-    return `<div><b>${esc(yrs??0)} yrs</b> <span class="pill ${st.cls}">${esc(st.label)}</span></div><small style="color:var(--muted)">End: ${esc(st.endText)}</small>`;
-  };
-  $("warrantyRows").innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Start Date</th><th>Solar Panel</th><th>Inverter / Motor</th><th>Service</th><th>Overall</th></tr></thead><tbody>${rows.map(c=>{
-    const ws=customerWarrantyStates(c,extras[c.id].details);
-    const overall=ws.anyExpired?'<span class="pill red">ඉවරයි</span>':(ws.p.soon||ws.m.soon||ws.s.soon)?'<span class="pill gold">ළඟදී ඉවරයි</span>':'<span class="pill green">Active</span>';
-    return `<tr>
-      <td><b>${esc(c.full_name)}</b><br><small style="color:var(--muted)">${esc(c.phone)}</small></td>
-      <td>${esc(ws.start||"—")}</td>
-      <td>${cell(ws.w.panel_years,ws.p)}</td>
-      <td>${cell(ws.w.motor_years,ws.m)}</td>
-      <td>${cell(ws.w.service_years,ws.s)}</td>
-      <td>${overall}</td>
-    </tr>`;
-  }).join("")}</tbody></table></div>`:'<div class="empty">No warranty records yet.</div>';
+  const filter=$("warrantyFilter")?.value||"all";
+  let rows=customers.filter(c=>extras[c.id]?.details?.warranty).map(c=>{
+    const w=extras[c.id].details.warranty,start=w.start_date||c.site_installation_date;
+    const p=warrantyStatus(start,w.panel_years),m=warrantyStatus(start,w.motor_years),s=warrantyStatus(start,w.service_years);
+    const hasExpired=[p.state,m.state,s.state].includes("expired");
+    return {c,start,p,m,s,hasExpired};
+  });
+  if(filter==="expired")rows=rows.filter(r=>r.hasExpired);
+  if(filter==="active")rows=rows.filter(r=>!r.hasExpired);
+
+  $("warrantyRows").innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Start Date</th><th>Panel Warranty</th><th>Inverter / Motor</th><th>Service Warranty</th></tr></thead><tbody>${rows.map(r=>`
+    <tr>
+      <td><b>${esc(r.c.full_name)}</b><br><small style="color:var(--muted)">${esc(r.c.phone)}</small></td>
+      <td>${esc(r.start||"—")}</td>
+      <td>${esc(r.p.text)} ${r.p.badge}</td>
+      <td>${esc(r.m.text)} ${r.m.badge}</td>
+      <td>${esc(r.s.text)} ${r.s.badge}</td>
+    </tr>
+  `).join("")}</tbody></table></div>`:'<div class="empty">No matching warranty records found.</div>';
 }
 
 function renderLoanAlerts(){
@@ -1077,19 +1045,16 @@ async function loadData(){
   let [c,x]=await Promise.all([db.from("customers").select("*").order("created_at",{ascending:false}),db.from("customer_extra_details").select("*")]);
   if(c.error){alert("Database error: "+c.error.message);return}
   let allCustomers=c.data||[],allExtras={};(x.data||[]).forEach(r=>allExtras[r.customer_id]=r);
-  customers=activeRole==="owner"?allCustomers:allCustomers.filter(row=>(row.branch_code||allExtras[row.id]?.details?.branch_code)===activeBranch);
+  customers=activeRole==="owner"?allCustomers:allCustomers.filter(row=>String(row.branch_code||allExtras[row.id]?.details?.branch_code||"").toLowerCase()===activeBranch);
   const visibleIds=new Set(customers.map(row=>row.id));extras={};
   Object.keys(allExtras).forEach(id=>{if(visibleIds.has(id))extras[id]=allExtras[id]});
 
   const loanCusts=customers.filter(c=>Number(extras[c.id]?.details?.loan?.amount)>0);
   const totalOut=loanCusts.reduce((s,c)=>s+calcLoanTotals(extras[c.id].details).balance,0);
-  const wCusts=customers.filter(c=>extras[c.id]?.details?.warranty);
-  const expCount=wCusts.filter(c=>customerWarrantyStates(c,extras[c.id].details).anyExpired).length;
-
   $("statCustomers").textContent=customers.length;
   $("statLoans").textContent=loanCusts.length;
   $("statOutstanding").textContent=money(totalOut);
-  $("statWarranty").textContent=`${wCusts.length} (${expCount} ඉවරයි)`;
+  $("statWarranty").textContent=customers.filter(c=>extras[c.id]?.details?.warranty).length;
 
   renderCustomers();renderLoans();renderWarranty();renderLoanAlerts();renderRecent();
   populateCustomerSelects();renderServiceRecords();renderInvoiceRecords();renderAllReminders();
@@ -1161,19 +1126,14 @@ function renderAllReminders(){
     if(base){
       [["Solar panel warranty",w.panel_years],["Inverter/Motor warranty",w.motor_years],["Service warranty",w.service_years]].forEach(([label,years])=>{
         const st=warrantyStatus(base,years);
-        if(st.expired){
-          const end=addMonthsSafe(base,Number(years)*12);
-          list.push({kind:`${label} · ඉවරයි (Expired)`,name:c.full_name,date:end,detail:"Expired on "+st.endText,expired:true});
-        }else if(st.soon){
-          const end=addMonthsSafe(base,Number(years)*12);
-          list.push({kind:`${label} · ළඟදී ඉවරයි`,name:c.full_name,date:end,detail:"Expires "+st.endText,expired:false});
-        }
+        if(st.state==="expired")list.push({kind:`${label} (ඉවරයි)`,name:c.full_name,date:st.end,detail:"Expired on "+dateText(st.end),expired:true});
+        else if(st.state==="soon")list.push({kind:label,name:c.full_name,date:st.end,detail:"Expires "+dateText(st.end),expired:false});
       });
     }
     (d.service_records||[]).forEach(r=>{if(r.next_date){const due=new Date(r.next_date+"T12:00:00"),remind=new Date(due);remind.setMonth(remind.getMonth()-1);if(now>=remind&&now<=due)list.push({kind:"Next service",name:c.full_name,date:due,detail:"Scheduled "+dateText(due),expired:false})}});
   });
-  list.sort((a,b)=>Number(b.expired)-Number(a.expired)||a.date-b.date);
-  $("allReminders").innerHTML=list.length?list.map(x=>`<div class="reminder-card ${x.expired?"expired":""}"><b>${esc(x.kind)}</b> · ${esc(x.name)} <span class="pill ${x.expired?"red":"gold"}">${x.expired?"ඉවරයි":"Alert"}</span><div class="muted">${esc(x.detail)}</div></div>`).join(""):'<div class="empty">No alerts or expired warranties right now.</div>';
+  list.sort((a,b)=>a.date-b.date);
+  $("allReminders").innerHTML=list.length?list.map(x=>`<div class="reminder-card ${x.expired?"expired":""}"><b>${esc(x.kind)}</b> · ${esc(x.name)} ${x.expired?'<span class="pill red">ඉවරයි</span>':""}<div class="muted">${esc(x.detail)}</div></div>`).join(""):'<div class="empty">No reminders due.</div>';
 }
 
 async function downloadBackup(){
@@ -1200,4 +1160,106 @@ async function restoreBackup(){
 
 async function currentRole(){
   const {data,error}=await db.from("app_user_roles").select("role,branch_code").eq("user_id",user.id).maybeSingle();
-  if(error){console
+  if(error){console.error("Role lookup failed",error);return {role:"unassigned",branch_code:null,err:error.message}}
+  const role=String(data?.role||"unassigned").trim().toLowerCase();
+  const branch_code=data?.branch_code?String(data.branch_code).trim().toLowerCase():null;
+  return {role,branch_code,err:null};
+}
+async function applyRoleAccess(){
+  const access=await currentRole();activeRole=access.role;activeBranch=access.branch_code;
+  if(activeRole==="staff"&&!["wellawaya","embilipitiya"].includes(activeBranch)){
+    await logout("Your staff account has no valid branch assigned (wellawaya / embilipitiya). Contact the owner.");
+    return;
+  }
+  $("unassignedBanner").classList.toggle("hidden",activeRole!=="unassigned");
+  if($("dashUuid"))$("dashUuid").textContent=(user?.id||"")+(access.err?" (DB Note: "+access.err+")":"");
+  const allowed=activeRole==="owner"?["dashboard","customers","loans","warranty","service","invoices","reminders","reports","staff","employees"]:activeRole==="staff"?["dashboard","customers","warranty","service","invoices","reminders","employees"]:["dashboard"];
+  document.querySelectorAll("aside button[data-page]").forEach(b=>{b.style.display=allowed.includes(b.dataset.page)?"flex":"none"});
+  $("userEmail").textContent=(user?.email||"")+(activeRole==="owner"?" · Owner":activeRole==="staff"?" · "+(activeBranch==="wellawaya"?"Wellawaya":"Embilipitiya")+" Branch":" · Unassigned");
+  if(!allowed.includes(document.querySelector("section.page:not(.hidden)")?.id?.replace("page-",""))){go("dashboard",document.querySelector('aside button[data-page="dashboard"]'))}
+}
+function toggleStaffBranch(){const w=$("staffBranchWrap");if(w)w.style.display=val("staffRole")==="staff"?"block":"none"}
+async function loadStaffRoles(){
+  $("currentAuthId").textContent=user?.id||"";
+  const {data,error}=await db.from("app_user_roles").select("*").order("email");
+  if(error){$("staffRows").innerHTML=`<div class="notice">${esc(error.message)}</div>`;return}
+  $("staffRows").innerHTML=data.length?`<div class="table-wrap"><table><thead><tr><th>Email</th><th>Role</th><th>Branch</th></tr></thead><tbody>${data.map(r=>`<tr><td>${esc(r.email)}</td><td><span class="pill">${esc(r.role)}</span></td><td>${String(r.role).toLowerCase()==="owner"?"All branches":esc(String(r.branch_code).toLowerCase()==="embilipitiya"?"Embilipitiya":"Wellawaya")}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No staff role records yet.</div>';
+}
+async function saveStaffRole(){
+  const uid=val("staffUuid"),email=val("staffEmail"),role=val("staffRole").toLowerCase(),branch=val("staffBranch").toLowerCase();
+  if(!uid||!email){msg("staffMsg","Enter the staff Auth UUID and email.");return}
+  if(role==="staff"&&!["wellawaya","embilipitiya"].includes(branch)){msg("staffMsg","Choose a branch.");return}
+  const {error}=await db.from("app_user_roles").upsert({user_id:uid,email,role,branch_code:role==="staff"?branch:null},{onConflict:"user_id"});
+  msg("staffMsg",error?"Could not save role: "+error.message:"Role and branch saved.");if(!error)loadStaffRoles();
+}
+
+function exportCustomers(){
+  let lines=[["Code","Name","Phone","NIC","Email","Address","Branch","Category"],...customers.map(c=>{let d=extras[c.id]?.details||{};return [c.customer_code,c.full_name,c.phone,c.nic_number,c.email,c.address,c.branch_code||d.branch_code||"wellawaya",d.customer_type||(Number(d.loan?.amount)>0?"loan":"cash")]})];
+  let csv="\uFEFF"+lines.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+  let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="skymax-customers.csv";a.click();URL.revokeObjectURL(a.href);
+}
+async function logout(reason=""){
+  try{if(db)await db.auth.signOut();}catch(_){}
+  user=null;activeRole="unassigned";activeBranch=null;
+  $("appView").classList.add("hidden");$("loginView").classList.remove("hidden");
+  if(reason)msg("loginMsg",reason);
+}
+async function start(){
+  $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");
+  await applyRoleAccess();if(!user)return;await loadData();
+}
+
+/* EMPLOYEES & PAYROLL */
+function selectedMonth(){return $("salaryMonth").value||new Date().toISOString().slice(0,7)}
+function employeeName(id){return employeeRecords.find(e=>e.id===id)?.full_name||"Unknown employee"}
+function employeeBranchForSave(){return activeRole==="staff"?activeBranch:val("employeeBranch")}
+function resetEmployeeForm(){$("employeeForm").reset();$("employeeId").value="";$("employeeBranch").value=activeRole==="staff"?activeBranch:"wellawaya";$("employeeBranch").disabled=activeRole==="staff";$("employeeSaveBtn").textContent="＋ Save Employee";msg("employeeMsg","")}
+function editEmployee(id){const e=employeeRecords.find(x=>x.id===id);if(!e)return;$("employeeId").value=e.id;$("employeeName").value=e.full_name||"";$("employeePhone").value=e.phone||"";$("employeeDesignation").value=e.designation||"";$("employeeBasic").value=e.basic_salary||0;$("employeeBranch").value=String(e.branch_code).toLowerCase();$("employeeBranch").disabled=activeRole==="staff";$("employeeSaveBtn").textContent="Update Employee";window.scrollTo({top:0,behavior:"smooth"})}
+async function saveEmployee(ev){ev.preventDefault();const payload={full_name:val("employeeName"),phone:val("employeePhone"),designation:val("employeeDesignation"),basic_salary:number("employeeBasic"),branch_code:employeeBranchForSave(),updated_at:new Date().toISOString()};if(!payload.branch_code){msg("employeeMsg","Select a branch.");return}const id=val("employeeId");const q=id?db.from("employees").update(payload).eq("id",id):db.from("employees").insert({...payload,created_at:new Date().toISOString()});const {error}=await q;if(error){msg("employeeMsg","Save failed: "+error.message);return}resetEmployeeForm();msg("employeeMsg","Employee saved.");await loadEmployeeModule()}
+async function deleteEmployee(id){if(!confirm("Delete this employee?"))return;const {error}=await db.from("employees").delete().eq("id",id);if(error){alert("Delete failed: "+error.message);return}await loadEmployeeModule()}
+function renderEmployeeRows(){$("employeeRows").innerHTML=employeeRecords.length?employeeRecords.map((e,i)=>`<tr><td>${i+1}</td><td><b>${esc(e.full_name)}</b></td><td>${esc(e.phone||"—")}</td><td>${esc(e.designation||"—")}</td><td>${money(e.basic_salary)}</td><td>${String(e.branch_code).toLowerCase()==="embilipitiya"?"Embilipitiya":"Wellawaya"}</td><td><button class="btn-light" onclick="editEmployee('${esc(e.id)}')">Edit</button> <button class="btn-red" onclick="deleteEmployee('${esc(e.id)}')">Delete</button></td></tr>`).join(""):'<tr><td colspan="7" class="empty">No employees added yet.</td></tr>'}
+function fillEmployeeSelects(){const options='<option value="">Select employee</option>'+employeeRecords.map(e=>`<option value="${esc(e.id)}">${esc(e.full_name)} · ${String(e.branch_code).toLowerCase()==="embilipitiya"?"Embilipitiya":"Wellawaya"}</option>`).join("");["salaryEmployee","petrolEmployee"].forEach(id=>{const old=$(id).value;$(id).innerHTML=options;if(old)$(id).value=old})}
+function setSalaryEmployeeDefault(){const e=employeeRecords.find(x=>x.id===val("salaryEmployee"));if(e)$("salaryBasic").value=e.basic_salary||0}
+function renderSalaryRows(){const month=selectedMonth(),rows=salaryRecords.filter(r=>(r.salary_month||"").slice(0,7)===month);$("salaryRows").innerHTML=rows.length?rows.map(r=>{const net=Number(r.basic_salary)+Number(r.allowances)+Number(r.overtime)-Number(r.deductions),bal=net-Number(r.paid_amount);return `<tr><td>${esc(employeeName(r.employee_id))}</td><td>${money(r.basic_salary)}</td><td>${money(r.allowances)}</td><td>${money(r.overtime)}</td><td>${money(r.deductions)}</td><td class="employee-net">${money(net)}</td><td>${money(r.paid_amount)}</td><td>${money(bal)}</td></tr>`}).join(""):'<tr><td colspan="8" class="empty">No salary records for this month.</td></tr>'}
+async function saveSalary(ev){ev.preventDefault();const emp=employeeRecords.find(x=>x.id===val("salaryEmployee"));if(!emp){msg("salaryMsg","Choose an employee.");return}const m=val("salaryFormMonth"),payload={employee_id:emp.id,branch_code:emp.branch_code,salary_month:m+"-01",basic_salary:number("salaryBasic"),allowances:number("salaryAllowances"),overtime:number("salaryOvertime"),deductions:number("salaryDeductions"),paid_amount:number("salaryPaid"),notes:val("salaryNotes"),created_by:user.id};const {error}=await db.from("salary_records").upsert(payload,{onConflict:"employee_id,salary_month"});if(error){msg("salaryMsg","Save failed: "+error.message);return}$("salaryForm").reset();$("salaryFormMonth").value=m;$("salaryMonth").value=m;msg("salaryMsg","Salary saved.");await loadEmployeeModule()}
+async function savePetrolBill(ev){ev.preventDefault();const emp=employeeRecords.find(x=>x.id===val("petrolEmployee"));if(!emp){msg("petrolMsg","Choose an employee.");return}const payload={employee_id:emp.id,branch_code:emp.branch_code,bill_date:val("petrolDate"),bill_number:val("petrolBillNo"),litres:number("petrolLitres"),amount:number("petrolAmount"),notes:val("petrolNotes"),created_by:user.id};const {error}=await db.from("petrol_bills").insert(payload);if(error){msg("petrolMsg","Save failed: "+error.message);return}$("petrolForm").reset();$("petrolDate").value=today();msg("petrolMsg","Petrol bill saved.");await loadEmployeeModule()}
+function renderPetrolRows(){const rows=petrolRecords.slice().sort((a,b)=>String(b.bill_date).localeCompare(String(a.bill_date)));$("petrolRows").innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.bill_date)}</td><td>${esc(employeeName(r.employee_id))}</td><td>${esc(r.bill_number||"—")}</td><td>${Number(r.litres||0).toFixed(2)}</td><td>${money(r.amount)}</td><td>${esc(r.notes||"—")}</td></tr>`).join(""):'<tr><td colspan="6" class="empty">No petrol bills added yet.</td></tr>'}
+function printPaySheet(){const month=selectedMonth(),rows=salaryRecords.filter(r=>(r.salary_month||"").slice(0,7)===month),w=window.open("","_blank");if(!w){alert("Allow pop-ups to print.");return}const body=rows.map(r=>{const net=Number(r.basic_salary)+Number(r.allowances)+Number(r.overtime)-Number(r.deductions);return `<tr><td>${esc(employeeName(r.employee_id))}</td><td>${money(r.basic_salary)}</td><td>${money(r.allowances)}</td><td>${money(r.overtime)}</td><td>${money(r.deductions)}</td><td>${money(net)}</td><td>${money(r.paid_amount)}</td></tr>`}).join("");w.document.write(`<!doctype html><html><head><title>Pay Sheet ${esc(month)}</title><style>body{font-family:Arial;padding:28px;color:#17324d}h1{color:#07528d}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{padding:10px;border:1px solid #cbd7e2;text-align:left}th{background:#eaf2fa}.total{font-weight:bold;margin-top:18px}</style></head><body><h1>SKY MAX SOLAR Engineering (Pvt) Ltd</h1><h2>Salary Pay Sheet — ${esc(month)}</h2><table><thead><tr><th>Employee</th><th>Basic</th><th>Allowances</th><th>Overtime</th><th>Deductions</th><th>Net Salary</th><th>Paid</th></tr></thead><tbody>${body||'<tr><td colspan="7">No salary records</td></tr>'}</tbody></table><p class="total">Total Net Salary: ${money(rows.reduce((a,r)=>a+Number(r.basic_salary)+Number(r.allowances)+Number(r.overtime)-Number(r.deductions),0))}</p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
+async function loadEmployeeModule(){if(!user||!["owner","staff"].includes(activeRole))return;$("employeeBranch").disabled=activeRole==="staff";if(activeRole==="staff")$("employeeBranch").value=activeBranch;const [e,s,p]=await Promise.all([db.from("employees").select("*").order("full_name"),db.from("salary_records").select("*").order("salary_month",{ascending:false}),db.from("petrol_bills").select("*").order("bill_date",{ascending:false})]);const err=e.error||s.error||p.error;if(err){$("employeeRows").innerHTML=`<tr><td colspan="7" class="empty">Database error: ${esc(err.message)}</td></tr>`;return}employeeRecords=e.data||[];salaryRecords=s.data||[];petrolRecords=p.data||[];if(activeRole==="staff"){employeeRecords=employeeRecords.filter(x=>String(x.branch_code).toLowerCase()===activeBranch);salaryRecords=salaryRecords.filter(x=>String(x.branch_code).toLowerCase()===activeBranch);petrolRecords=petrolRecords.filter(x=>String(x.branch_code).toLowerCase()===activeBranch)}renderEmployeeRows();fillEmployeeSelects();renderSalaryRows();renderPetrolRows();const m=selectedMonth(),sr=salaryRecords.filter(r=>(r.salary_month||"").slice(0,7)===m);$("employeeCount").textContent=employeeRecords.length;$("salaryTotal").textContent=money(sr.reduce((a,r)=>a+Number(r.basic_salary)+Number(r.allowances)+Number(r.overtime)-Number(r.deductions),0));$("petrolTotal").textContent=money(petrolRecords.filter(r=>(r.bill_date||"").slice(0,7)===m).reduce((a,r)=>a+Number(r.amount),0));$("paySheetCount").textContent=sr.length}
+
+// INIT
+toggleStaffBranch();
+if($("salaryMonth"))$("salaryMonth").value=new Date().toISOString().slice(0,7);
+if($("salaryFormMonth"))$("salaryFormMonth").value=new Date().toISOString().slice(0,7);
+if($("petrolDate"))$("petrolDate").value=today();
+if($("loanPayDate"))$("loanPayDate").value=today();
+$("customerForm").addEventListener("submit",saveCustomer);
+$("salaryEmployee").addEventListener("change",setSalaryEmployeeDefault);
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!db){msg("loginMsg","Supabase load වී නැත. Internet connection එක check කර refresh කරන්න.");return}
+  const btn=$("loginBtn");if(btn){btn.disabled=true;btn.textContent="Signing in…";}
+  msg("loginMsg","");
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email:val("email"),password:$("password").value});
+    if(error){msg("loginMsg",error.message);return}
+    user=data.user;await start();
+  }catch(err){
+    msg("loginMsg","Login error: "+(err.message||err));
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent="🔒 Secure Login";}
+  }
+});
+
+(async()=>{
+  if(!db){msg("loginMsg","Supabase library load වී නැත. Internet connection එක check කරන්න.");return}
+  try{
+    const {data,error}=await db.auth.getSession();
+    if(error){console.warn("Session:",error.message);return}
+    if(data?.session?.user){user=data.session.user;await start();}
+  }catch(err){console.error("Init error:",err)}
+})();
+</script>
+</body>
+</html>
