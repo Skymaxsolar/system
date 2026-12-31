@@ -1,5 +1,3 @@
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -270,6 +268,10 @@ tbody tr:hover{background:#f5fafe}
       <button data-page="attendance" onclick="go('attendance',this)"><span class="ico">🕒</span>Attendance & Advances</button>
       <button data-page="audit" onclick="go('audit',this)"><span class="ico">🛡️</span>Activity Log</button>
       <button data-page="qr" onclick="go('qr',this)"><span class="ico">🏷️</span>QR Warranty Stickers</button>
+      <button data-page="stock" onclick="go('stock',this)"><span class="ico">📦</span>Solar Stock</button>
+      <button data-page="installations" onclick="go('installations',this)"><span class="ico">☀️</span>Installations</button>
+      <button data-page="waterpump" onclick="go('waterpump',this)"><span class="ico">💧</span>Water Pump</button>
+      <button data-page="aftersales" onclick="go('aftersales',this)"><span class="ico">🛠️</span>After-Sales Service</button>
       <button data-page="reports" onclick="go('reports',this)"><span class="ico">▥</span>Reports & Backup</button>
       <button data-page="staff" onclick="go('staff',this)"><span class="ico">🔑</span>Staff Access</button>
     </aside>
@@ -603,6 +605,117 @@ tbody tr:hover{background:#f5fafe}
       <section id="page-attendance" class="page hidden"><div class="panel"><h2>🕒 Staff Attendance & Salary Advance</h2><form id="attendanceForm" onsubmit="saveAttendance(event)"><div class="quick-form"><div><label>Employee *</label><select id="attendanceEmployee" required></select></div><div><label>Date *</label><input id="attendanceDate" type="date" required></div><div><label>Status</label><select id="attendanceStatus"><option>Present</option><option>Absent</option><option>Half Day</option><option>Leave</option></select></div><div class="full"><button type="submit">＋ Save Attendance</button> <span id="attendanceMsg" class="muted"></span></div></div></form><hr><h3>Salary Advance</h3><form id="advanceForm" onsubmit="saveAdvance(event)"><div class="quick-form"><div><label>Employee *</label><select id="advanceEmployee" required></select></div><div><label>Advance Date *</label><input id="advanceDate" type="date" required></div><div><label>Deduct from Salary Month *</label><input id="advanceMonth" type="month" required></div><div><label>Amount (Rs.) *</label><input id="advanceAmount" type="number" min="0.01" step="0.01" required></div><div><label>Note</label><input id="advanceNote"></div><div class="full"><button type="submit">＋ Record Salary Advance</button> <span id="advanceMsg" class="muted"></span></div></div></form><div id="attendanceRows"></div><div id="advanceRows"></div><p class="notice">Salary advance is shown as a suggested deduction for the selected salary month. Confirm the deduction in the existing Salary Management form before saving the paysheet.</p></div></section>
       <section id="page-audit" class="page hidden"><div class="panel"><h2>🛡️ Owner-only Activity / Audit Log</h2><p class="muted">Customer, customer details and loan changes are recorded with user and timestamp. Only Owner can view this page.</p><button onclick="loadAuditLog()">↻ Refresh Activity Log</button><div id="auditRows"></div></div></section>
       <section id="page-qr" class="page hidden"><div class="panel"><h2>🏷️ QR Warranty Sticker</h2><p class="muted">Create a unique QR token for a customer. Scanning shows limited warranty details only; NIC, phone, address and loan data are not shown.</p><div class="quick-form"><div><label>Customer *</label><select id="qrCustomer" required></select></div><div class="full"><button type="button" onclick="createWarrantyQR()">＋ Create / Refresh QR Sticker</button></div></div><div id="qrOutput" style="margin-top:18px"></div></div></section>
+      <!-- SOLAR STOCK MANAGEMENT -->
+      <section id="page-stock" class="page hidden">
+        <div class="panel">
+          <div class="panel-head"><div><h2>📦 Solar Stock Management</h2><div class="muted">Manage panels, inverters, batteries, motors and accessories separately by branch.</div></div></div>
+          <form id="stockItemForm" onsubmit="saveStockItem(event)">
+            <div class="quick-form">
+              <div><label>Branch *</label><select id="stockBranch" required><option value="wellawaya">Wellawaya</option><option value="embilipitiya">Embilipitiya</option></select></div>
+              <div><label>Item Category *</label><select id="stockCategory" required><option>Solar Panel</option><option>Inverter</option><option>Battery</option><option>Water Motor</option><option>Controller</option><option>Cable</option><option>Mounting</option><option>Accessory</option><option>Other</option></select></div>
+              <div><label>Item Name / Model *</label><input id="stockName" required></div>
+              <div><label>SKU / Item Code</label><input id="stockSku"></div>
+              <div><label>Serial Number (optional)</label><input id="stockSerial"></div>
+              <div><label>Unit *</label><select id="stockUnit"><option>pcs</option><option>set</option><option>meter</option><option>roll</option><option>box</option></select></div>
+              <div><label>Opening Quantity *</label><input id="stockQty" type="number" min="0" step="0.01" value="0" required></div>
+              <div><label>Reorder Level</label><input id="stockReorder" type="number" min="0" step="0.01" value="0"></div>
+              <div><label>Unit Cost (Rs.)</label><input id="stockCost" type="number" min="0" step="0.01" value="0"></div>
+              <div class="full"><label>Notes</label><textarea id="stockNotes"></textarea></div>
+              <div class="full"><button type="submit">＋ Add Stock Item</button> <span id="stockItemMsg" class="muted"></span></div>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Stock In / Stock Out</h3>
+          <form id="stockMoveForm" onsubmit="saveStockMovement(event)">
+            <div class="quick-form">
+              <div><label>Item *</label><select id="stockMoveItem" required></select></div>
+              <div><label>Movement *</label><select id="stockMoveType"><option value="in">Stock In</option><option value="out">Stock Out</option></select></div>
+              <div><label>Quantity *</label><input id="stockMoveQty" type="number" min="0.01" step="0.01" required></div>
+              <div><label>Date *</label><input id="stockMoveDate" type="date" required></div>
+              <div class="full"><label>Reference / Notes</label><input id="stockMoveNotes"></div>
+              <div class="full"><button type="submit">Save Stock Movement</button> <span id="stockMoveMsg" class="muted"></span></div>
+            </div>
+          </form>
+          <div id="stockRows"></div>
+        </div>
+        <div class="panel"><h3>Recent Stock Movements</h3><div id="stockMovementRows"></div></div>
+      </section>
+
+      <!-- INSTALLATION MANAGEMENT -->
+      <section id="page-installations" class="page hidden">
+        <div class="panel">
+          <h2>☀️ Solar Installation Management</h2>
+          <p class="muted">Track site inspections, quotations, installation dates, technicians and project progress.</p>
+          <form id="installationForm" onsubmit="saveInstallation(event)">
+            <div class="quick-form">
+              <div><label>Customer *</label><select id="installationCustomer" required></select></div>
+              <div><label>Project Type *</label><select id="installationType"><option>Off-grid</option><option>On-grid</option><option>Water Pump</option></select></div>
+              <div><label>Branch *</label><select id="installationBranch"><option value="wellawaya">Wellawaya</option><option value="embilipitiya">Embilipitiya</option></select></div>
+              <div><label>Site Inspection Date</label><input id="inspectionDate" type="date"></div>
+              <div><label>Quotation Amount (Rs.)</label><input id="quotationAmount" type="number" min="0" step="0.01"></div>
+              <div><label>Installation Date</label><input id="installationDate" type="date"></div>
+              <div><label>Assigned Technician</label><input id="installationTechnician"></div>
+              <div><label>Village / Site Location</label><input id="installationLocation"></div>
+              <div><label>Status *</label><select id="installationStatus"><option value="inspection_pending">Inspection Pending</option><option value="quotation_sent">Quotation Sent</option><option value="approved">Approved</option><option value="scheduled">Scheduled</option><option value="in_progress">In Progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+              <div class="full"><label>Project Notes</label><textarea id="installationNotes"></textarea></div>
+              <div class="full"><button type="submit">＋ Save Installation Project</button> <span id="installationMsg" class="muted"></span></div>
+            </div>
+          </form>
+          <div id="installationRows"></div>
+        </div>
+      </section>
+
+      <!-- WATER PUMP MANAGEMENT -->
+      <section id="page-waterpump" class="page hidden">
+        <div class="panel">
+          <h2>💧 Water Pump Installation & Repair Records</h2>
+          <p class="muted">Keep a separate record of motor configuration, panels, installation and repair history.</p>
+          <form id="waterPumpForm" onsubmit="saveWaterPump(event)">
+            <div class="quick-form">
+              <div><label>Customer *</label><select id="pumpCustomer" required></select></div>
+              <div><label>Branch *</label><select id="pumpBranch"><option value="wellawaya">Wellawaya</option><option value="embilipitiya">Embilipitiya</option></select></div>
+              <div><label>Motor Model *</label><input id="pumpMotorModel" required></div>
+              <div><label>Motor Size (Inches)</label><input id="pumpMotorInches" type="number" min="0" step="0.1"></div>
+              <div><label>Motor Horsepower (HP)</label><input id="pumpMotorHp" type="number" min="0" step="0.1"></div>
+              <div><label>Panel Serial Number(s)</label><input id="pumpPanelSerial"></div>
+              <div><label>Panel Count</label><input id="pumpPanelCount" type="number" min="0" step="1"></div>
+              <div><label>Installation Date</label><input id="pumpInstallDate" type="date"></div>
+              <div><label>Installation Status</label><select id="pumpInstalled"><option value="true">Installed</option><option value="false">Not Installed</option></select></div>
+              <div class="full"><label>Repair / Maintenance History</label><textarea id="pumpRepairHistory" placeholder="Add installation details, repairs or maintenance notes"></textarea></div>
+              <div class="full"><button type="submit">＋ Save Water Pump Record</button> <span id="pumpMsg" class="muted"></span></div>
+            </div>
+          </form>
+          <div id="waterPumpRows"></div>
+        </div>
+      </section>
+
+      <!-- AFTER SALES SERVICE MANAGEMENT -->
+      <section id="page-aftersales" class="page hidden">
+        <div class="panel">
+          <h2>🛠️ After-Sales Service Management</h2>
+          <p class="muted">Track customer complaints, service visits, technician assignments, repairs and next service dates.</p>
+          <form id="afterSalesForm" onsubmit="saveAfterSales(event)">
+            <div class="quick-form">
+              <div><label>Customer *</label><select id="afterCustomer" required></select></div>
+              <div><label>Request Date *</label><input id="afterRequestDate" type="date" required></div>
+              <div><label>Equipment *</label><select id="afterEquipment"><option>Solar Panel</option><option>Inverter</option><option>Battery</option><option>Water Motor</option><option>Controller</option><option>Wiring / Accessories</option><option>Other</option></select></div>
+              <div><label>Priority</label><select id="afterPriority"><option value="normal">Normal</option><option value="urgent">Urgent</option><option value="critical">Critical</option></select></div>
+              <div><label>Assigned Technician</label><input id="afterTechnician"></div>
+              <div><label>Visit Date</label><input id="afterVisitDate" type="date"></div>
+              <div><label>Status *</label><select id="afterStatus"><option value="new">New Request</option><option value="scheduled">Visit Scheduled</option><option value="in_progress">In Progress</option><option value="waiting_parts">Waiting for Parts</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+              <div><label>Service Cost (Rs.)</label><input id="afterCost" type="number" min="0" step="0.01"></div>
+              <div><label>Next Service Date</label><input id="afterNextDate" type="date"></div>
+              <div><label>Warranty End Date (optional)</label><input id="afterWarrantyEnd" type="date"></div>
+              <div class="full"><label>Issue / Customer Complaint *</label><textarea id="afterIssue" required></textarea></div>
+              <div class="full"><label>Repair / Resolution Notes</label><textarea id="afterResolution"></textarea></div>
+              <div class="full"><button type="submit">＋ Save Service Request</button> <span id="afterMsg" class="muted"></span></div>
+            </div>
+          </form>
+          <div id="afterSalesRows"></div>
+        </div>
+      </section>
+
       <!-- REPORTS & BACKUP -->
       <section id="page-reports" class="page hidden">
         <div class="panel">
@@ -730,6 +843,7 @@ function go(page,btn){
   if(page==="staff")loadStaffRoles();
   if(page==="employees")loadEmployeeModule();
   if(["documents","followups","jobs","claims","expenses","attendance","audit","qr"].includes(page))loadNewModule(page);
+  if(["stock","installations","waterpump","aftersales"].includes(page))loadSolarModule(page);
 }
 
 function toggleSystemFields(){
@@ -1160,7 +1274,7 @@ function renderAllReminders(){
 }
 
 async function downloadBackup(){
-  const tables=["loans","employees","salary_records","petrol_bills","customer_documents","customer_followups","technician_jobs","warranty_claims","branch_expenses","staff_attendance","salary_advances","customer_qr_tokens"],backup={};
+  const tables=["loans","employees","salary_records","petrol_bills","customer_documents","customer_followups","technician_jobs","warranty_claims","branch_expenses","staff_attendance","salary_advances","customer_qr_tokens","solar_inventory_items","solar_stock_movements","solar_installation_projects","water_pump_records","after_sales_service_jobs"],backup={};
   for(const table of tables){const {data,error}=await db.from(table).select("*");if(error){alert("Could not include "+table+": "+error.message);return}backup[table]=data||[]}
   const data={app:"SKY MAX SOLAR",version:2,created_at:new Date().toISOString(),customers,customer_extra_details:Object.values(extras),...backup};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sky-max-solar-backup-"+today()+".json";a.click();URL.revokeObjectURL(a.href);
@@ -1177,7 +1291,7 @@ async function restoreBackup(){
     for(const e of (data.employees||[])){const {error}=await db.from("employees").upsert(e,{onConflict:"id"});if(error)throw error}
     for(const r of (data.salary_records||[])){const {error}=await db.from("salary_records").upsert(r,{onConflict:"id"});if(error)throw error}
     for(const p of (data.petrol_bills||[])){const {error}=await db.from("petrol_bills").upsert(p,{onConflict:"id"});if(error)throw error}
-    for(const table of ["customer_documents","customer_followups","technician_jobs","warranty_claims","branch_expenses","staff_attendance","salary_advances","customer_qr_tokens"]){for(const row of (data[table]||[])){const {error}=await db.from(table).upsert(row,{onConflict:"id"});if(error)throw error}}
+    for(const table of ["customer_documents","customer_followups","technician_jobs","warranty_claims","branch_expenses","staff_attendance","salary_advances","customer_qr_tokens","solar_inventory_items","solar_stock_movements","solar_installation_projects","water_pump_records","after_sales_service_jobs"]){for(const row of (data[table]||[])){const {error}=await db.from(table).upsert(row,{onConflict:"id"});if(error)throw error}}
     msg("backupMsg","Backup restored. Refreshing…");await loadData();msg("backupMsg","Backup restored successfully.");
   }catch(err){msg("backupMsg","Restore failed: "+err.message)}
 }
@@ -1197,7 +1311,7 @@ async function applyRoleAccess(){
   }
   $("unassignedBanner").classList.toggle("hidden",activeRole!=="unassigned");
   if($("dashUuid"))$("dashUuid").textContent=(user?.id||"")+(access.err?" (DB Note: "+access.err+")":"");
-  const allowed=activeRole==="owner"?["dashboard","customers","loans","warranty","service","invoices","reminders","reports","staff","employees","documents","followups","jobs","claims","expenses","attendance","audit","qr"]:activeRole==="staff"?["dashboard","customers","warranty","service","invoices","reminders","employees","documents","followups","jobs","claims","expenses","attendance","qr"]:["dashboard"];
+  const allowed=activeRole==="owner"?["dashboard","customers","loans","warranty","service","invoices","reminders","reports","staff","employees","documents","followups","jobs","claims","expenses","attendance","audit","qr","stock","installations","waterpump","aftersales"]:activeRole==="staff"?["dashboard","customers","warranty","service","invoices","reminders","employees","documents","followups","jobs","claims","expenses","attendance","qr","stock","installations","waterpump","aftersales"]:["dashboard"];
   document.querySelectorAll("aside button[data-page]").forEach(b=>{b.style.display=allowed.includes(b.dataset.page)?"flex":"none"});
   $("userEmail").textContent=(user?.email||"")+(activeRole==="owner"?" · Owner":activeRole==="staff"?" · "+(activeBranch==="wellawaya"?"Wellawaya":"Embilipitiya")+" Branch":" · Unassigned");
   if(!allowed.includes(document.querySelector("section.page:not(.hidden)")?.id?.replace("page-",""))){go("dashboard",document.querySelector('aside button[data-page="dashboard"]'))}
@@ -1289,8 +1403,109 @@ async function loadAuditLog(){if(activeRole!=='owner'){msg('auditRows','Owner ac
 async function createWarrantyQR(){const cid=val('qrCustomer');if(!cid){$('qrOutput').textContent='Choose a customer first.';return}const c=customers.find(x=>x.id===cid);if(!c)return;const {data,error}=await db.from('customer_qr_tokens').insert({customer_id:cid,branch_code:c.branch_code||extras[cid]?.details?.branch_code||activeBranch,created_by:user.id}).select('public_token').single();if(error){$('qrOutput').innerHTML=`<div class="notice">${esc(error.message)}</div>`;return}const link=location.origin+location.pathname+'?warranty='+data.public_token;const img='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data='+encodeURIComponent(link);$('qrOutput').innerHTML=`<div style="max-width:320px;margin:auto;text-align:center;border:2px dashed #9aaec2;padding:18px;border-radius:14px"><h3>SKY MAX SOLAR</h3><b>${esc(c.full_name)}</b><p class="muted">Warranty Information</p><img src="${img}" alt="Warranty QR" width="220" height="220"><p class="muted" style="font-size:11px">Scan to view limited warranty details</p><button onclick="window.print()">🖨 Print Sticker</button></div>`;}
 async function showPublicWarrantyQR(){const token=new URLSearchParams(location.search).get('warranty');if(!token)return false;document.body.innerHTML='<main style="font-family:Arial;max-width:620px;margin:35px auto;padding:22px"><h1>SKY MAX SOLAR</h1><p>Loading warranty information…</p></main>';const {data,error}=await db.rpc('skymax_public_warranty_lookup',{p_token:token});const r=Array.isArray(data)?data[0]:null;if(error||!r){document.body.innerHTML='<main style="font-family:Arial;max-width:620px;margin:35px auto;padding:22px"><h1>SKY MAX SOLAR</h1><h2>QR code invalid or revoked</h2><p>Please contact the branch for assistance.</p></main>';return true}const base=r.warranty_start_date?new Date(r.warranty_start_date+'T12:00:00'):null;const status=(years)=>{if(!base||years==null)return 'Not recorded';const end=new Date(base);end.setFullYear(end.getFullYear()+Number(years));return end>=new Date()?`Active · until ${end.toISOString().slice(0,10)}`:`Expired · ${end.toISOString().slice(0,10)}`};document.body.innerHTML=`<main style="font-family:Arial;max-width:620px;margin:35px auto;padding:22px;border:1px solid #d6e0e9;border-radius:16px"><h1 style="color:#0878bd">SKY MAX SOLAR</h1><p>Warranty Verification</p><h2>${esc(r.customer_name||'Customer')}</h2><p>Customer Code: ${esc(r.customer_code||'—')}<br>Branch: ${esc(r.branch_code||'')}</p><hr><h3>Warranty Status</h3><p>Solar Panel: <b>${esc(status(r.panel_warranty_years))}</b></p><p>Inverter / Motor: <b>${esc(status(r.motor_warranty_years))}</b></p><p>Service: <b>${esc(status(r.service_warranty_years))}</b></p><small>Limited warranty information only. Personal contact, NIC and financial details are not displayed.</small></main>`;return true;}
 function toggleDarkMode(){document.body.classList.toggle('dark-mode');localStorage.setItem('skymax-dark',document.body.classList.contains('dark-mode')?'1':'0')}
-function toggleLanguage(){const si=document.documentElement.lang!=='si';document.documentElement.lang=si?'si':'en';const labels={documents:si?'ලේඛන සහ ඡායාරූප':'Documents & Photos',followups:si?'ඇමතුම් සහ හිඟ මුදල්':'Follow-ups & Overdue',jobs:si?'කාර්මික දින දර්ශනය':'Technician Calendar',claims:si?'වගකීම් අලුත්වැඩියා':'Warranty Claims',expenses:si?'දෛනික වියදම්':'Daily Expenses',attendance:si?'සේවක පැමිණීම සහ අත්තිකාරම්':'Attendance & Advances',audit:si?'ක්‍රියාකාරකම් වාර්තාව':'Activity Log',qr:si?'වගකීම් QR ස්ටිකර්':'QR Warranty Stickers'};Object.entries(labels).forEach(([k,v])=>{const b=document.querySelector(`aside button[data-page="${k}"]`);if(b){const icon=b.querySelector('.ico')?.textContent||'';b.innerHTML=`<span class="ico">${icon}</span>${v}`;}});alert(si?'නව මෙනු කොටස් සඳහා සිංහල නාම සක්‍රියයි.':'English menu labels enabled.');}
+function toggleLanguage(){const si=document.documentElement.lang!=='si';document.documentElement.lang=si?'si':'en';const labels={documents:si?'ලේඛන සහ ඡායාරූප':'Documents & Photos',followups:si?'ඇමතුම් සහ හිඟ මුදල්':'Follow-ups & Overdue',jobs:si?'කාර්මික දින දර්ශනය':'Technician Calendar',claims:si?'වගකීම් අලුත්වැඩියා':'Warranty Claims',expenses:si?'දෛනික වියදම්':'Daily Expenses',attendance:si?'සේවක පැමිණීම සහ අත්තිකාරම්':'Attendance & Advances',audit:si?'ක්‍රියාකාරකම් වාර්තාව':'Activity Log',qr:si?'වගකීම් QR ස්ටිකර්':'QR Warranty Stickers',stock:si?'සූර්ය තොග කළමනාකරණය':'Solar Stock',installations:si?'සවි කිරීමේ ව්‍යාපෘති':'Installations',waterpump:si?'ජල පොම්ප කළමනාකරණය':'Water Pump',aftersales:si?'අලෙවියෙන් පසු සේවා':'After-Sales Service'};Object.entries(labels).forEach(([k,v])=>{const b=document.querySelector(`aside button[data-page="${k}"]`);if(b){const icon=b.querySelector('.ico')?.textContent||'';b.innerHTML=`<span class="ico">${icon}</span>${v}`;}});alert(si?'නව මෙනු කොටස් සඳහා සිංහල නාම සක්‍රියයි.':'English menu labels enabled.');}
 if(localStorage.getItem('skymax-dark')==='1')document.body.classList.add('dark-mode');
+
+
+/* SOLAR-SPECIFIC MODULES */
+let solarModuleCache={stock:[],movements:[],installations:[],pumps:[],afterSales:[]};
+function solarBranch(id){
+  const el=$(id);
+  if(activeRole==='staff'){if(el){el.value=activeBranch;el.disabled=true;}return activeBranch;}
+  if(el)el.disabled=false;
+  return el?.value||'wellawaya';
+}
+function setSolarBranchControls(){
+  ['stockBranch','installationBranch','pumpBranch'].forEach(id=>{
+    const el=$(id);if(!el)return;
+    if(activeRole==='staff'){el.value=activeBranch;el.disabled=true;}
+    else el.disabled=false;
+  });
+}
+function renderSimpleTable(id,headers,rows,empty){
+  const el=$(id);if(!el)return;
+  el.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr>'+headers.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>':`<div class="empty">${empty}</div>`;
+}
+async function loadSolarModule(page){
+  if(!user)return;
+  setSolarBranchControls();
+  if(['installations','waterpump','aftersales'].includes(page)){
+    await loadData();
+    ['installationCustomer','pumpCustomer','afterCustomer'].forEach(id=>fillNewSelect(id));
+  }
+  if(page==='stock')await loadSolarStock();
+  if(page==='installations')await loadInstallations();
+  if(page==='waterpump')await loadWaterPumps();
+  if(page==='aftersales')await loadAfterSales();
+}
+async function loadSolarStock(){
+  const [a,m]=await Promise.all([
+    db.from('solar_inventory_items').select('*').order('item_name'),
+    db.from('solar_stock_movements').select('*').order('movement_date',{ascending:false}).limit(100)
+  ]);
+  if(a.error){$('stockRows').innerHTML=`<div class="notice">Stock setup required: ${esc(a.error.message)}</div>`;return;}
+  if(m.error){$('stockMovementRows').innerHTML=`<div class="notice">${esc(m.error.message)}</div>`;return;}
+  solarModuleCache.stock=a.data||[];solarModuleCache.movements=m.data||[];
+  const rows=solarModuleCache.stock.map(r=>`<tr><td>${esc(r.branch_code)}</td><td>${esc(r.item_category)}</td><td>${esc(r.item_name)}</td><td>${esc(r.sku||'')}</td><td>${Number(r.quantity||0)} ${esc(r.unit||'pcs')}</td><td>${Number(r.reorder_level||0)}</td><td>${Number(r.quantity||0)<=Number(r.reorder_level||0)?'<span class="pill red">Low Stock</span>':'<span class="pill green">In Stock</span>'}</td><td>${money(r.unit_cost)}</td></tr>`);
+  renderSimpleTable('stockRows',['Branch','Category','Item','SKU','Quantity','Reorder Level','Status','Unit Cost'],rows,'No stock items added yet.');
+  const select=$('stockMoveItem'),old=select.value;select.innerHTML='<option value="">Select item</option>'+solarModuleCache.stock.map(r=>`<option value="${esc(r.id)}">${esc(r.item_name)} · ${esc(r.branch_code)} · Qty ${Number(r.quantity||0)}</option>`).join('');if(old)select.value=old;
+  renderSimpleTable('stockMovementRows',['Date','Item ID','Type','Quantity','Reference / Notes'],solarModuleCache.movements.map(r=>`<tr><td>${esc(r.movement_date)}</td><td>${esc(r.item_id)}</td><td>${esc(r.movement_type)}</td><td>${Number(r.quantity||0)}</td><td>${esc(r.notes||'')}</td></tr>`),'No stock movements recorded.');
+}
+async function saveStockItem(e){
+  e.preventDefault();const branch=solarBranch('stockBranch');
+  const row={branch_code:branch,item_category:val('stockCategory'),item_name:val('stockName'),sku:val('stockSku')||null,serial_number:val('stockSerial')||null,unit:val('stockUnit'),quantity:number('stockQty'),reorder_level:number('stockReorder'),unit_cost:number('stockCost'),notes:val('stockNotes')||null,created_by:user.id};
+  const {error}=await db.from('solar_inventory_items').insert(row);
+  msg('stockItemMsg',error?error.message:'Stock item added.');
+  if(!error){$('stockItemForm').reset();$('stockQty').value='0';$('stockReorder').value='0';$('stockCost').value='0';setSolarBranchControls();await loadSolarStock();}
+}
+async function saveStockMovement(e){
+  e.preventDefault();const item=solarModuleCache.stock.find(x=>x.id===val('stockMoveItem'));
+  if(!item){msg('stockMoveMsg','Select a stock item.');return;}
+  const qty=number('stockMoveQty'),type=val('stockMoveType');
+  if(qty<=0){msg('stockMoveMsg','Quantity must be greater than zero.');return;}
+  if(type==='out'&&qty>Number(item.quantity||0)){msg('stockMoveMsg','Not enough stock for this Stock Out.');return;}
+  const {error}=await db.from('solar_stock_movements').insert({item_id:item.id,branch_code:item.branch_code,movement_type:type,quantity:qty,movement_date:val('stockMoveDate'),notes:val('stockMoveNotes')||null,created_by:user.id});
+  msg('stockMoveMsg',error?error.message:'Stock movement saved.');
+  if(!error){$('stockMoveForm').reset();$('stockMoveDate').value=today();await loadSolarStock();}
+}
+async function loadInstallations(){
+  const {data,error}=await db.from('solar_installation_projects').select('*').order('created_at',{ascending:false});
+  if(error){$('installationRows').innerHTML=`<div class="notice">Installation setup required: ${esc(error.message)}</div>`;return;}
+  solarModuleCache.installations=data||[];
+  renderSimpleTable('installationRows',['Date','Customer','Type','Branch','Quotation','Technician','Status','Location'],solarModuleCache.installations.map(r=>`<tr><td>${esc(r.installation_date||r.inspection_date||'')}</td><td>${esc(customers.find(c=>c.id===r.customer_id)?.full_name||'Customer')}</td><td>${esc(r.project_type)}</td><td>${esc(r.branch_code)}</td><td>${money(r.quotation_amount)}</td><td>${esc(r.technician_name||'')}</td><td>${esc(r.status)}</td><td>${esc(r.location||'')}</td></tr>`),'No installation projects recorded.');
+}
+async function saveInstallation(e){
+  e.preventDefault();const c=customers.find(x=>x.id===val('installationCustomer'));if(!c){msg('installationMsg','Select a customer.');return;}
+  const branch=activeRole==='staff'?activeBranch:val('installationBranch');
+  const {error}=await db.from('solar_installation_projects').insert({customer_id:c.id,branch_code:branch,project_type:val('installationType'),inspection_date:val('inspectionDate')||null,quotation_amount:number('quotationAmount'),installation_date:val('installationDate')||null,technician_name:val('installationTechnician')||null,location:val('installationLocation')||null,status:val('installationStatus'),notes:val('installationNotes')||null,created_by:user.id});
+  msg('installationMsg',error?error.message:'Installation project saved.');
+  if(!error){$('installationForm').reset();setSolarBranchControls();await loadInstallations();}
+}
+async function loadWaterPumps(){
+  const {data,error}=await db.from('water_pump_records').select('*').order('created_at',{ascending:false});
+  if(error){$('waterPumpRows').innerHTML=`<div class="notice">Water Pump setup required: ${esc(error.message)}</div>`;return;}
+  solarModuleCache.pumps=data||[];
+  renderSimpleTable('waterPumpRows',['Customer','Branch','Motor','Size','HP','Panels','Panel Serial','Installed','Install Date','Repair History'],solarModuleCache.pumps.map(r=>`<tr><td>${esc(customers.find(c=>c.id===r.customer_id)?.full_name||'Customer')}</td><td>${esc(r.branch_code)}</td><td>${esc(r.motor_model)}</td><td>${esc(r.motor_inches||'')}</td><td>${esc(r.motor_hp||'')}</td><td>${esc(r.panel_count||'')}</td><td>${esc(r.panel_serial||'')}</td><td>${r.is_installed?'Yes':'No'}</td><td>${esc(r.installation_date||'')}</td><td>${esc(r.repair_history||'')}</td></tr>`),'No Water Pump records saved.');
+}
+async function saveWaterPump(e){
+  e.preventDefault();const c=customers.find(x=>x.id===val('pumpCustomer'));if(!c){msg('pumpMsg','Select a customer.');return;}
+  const branch=activeRole==='staff'?activeBranch:val('pumpBranch');
+  const {error}=await db.from('water_pump_records').insert({customer_id:c.id,branch_code:branch,motor_model:val('pumpMotorModel'),motor_inches:number('pumpMotorInches')||null,motor_hp:number('pumpMotorHp')||null,panel_serial:val('pumpPanelSerial')||null,panel_count:number('pumpPanelCount')||0,installation_date:val('pumpInstallDate')||null,is_installed:val('pumpInstalled')==='true',repair_history:val('pumpRepairHistory')||null,created_by:user.id});
+  msg('pumpMsg',error?error.message:'Water Pump record saved.');
+  if(!error){$('waterPumpForm').reset();setSolarBranchControls();await loadWaterPumps();}
+}
+async function loadAfterSales(){
+  const {data,error}=await db.from('after_sales_service_jobs').select('*').order('request_date',{ascending:false});
+  if(error){$('afterSalesRows').innerHTML=`<div class="notice">After-Sales setup required: ${esc(error.message)}</div>`;return;}
+  solarModuleCache.afterSales=data||[];
+  renderSimpleTable('afterSalesRows',['Request Date','Customer','Equipment','Issue','Priority','Technician','Visit Date','Status','Cost','Next Service'],solarModuleCache.afterSales.map(r=>`<tr><td>${esc(r.request_date)}</td><td>${esc(customers.find(c=>c.id===r.customer_id)?.full_name||'Customer')}</td><td>${esc(r.equipment)}</td><td>${esc(r.issue)}</td><td>${esc(r.priority)}</td><td>${esc(r.technician_name||'')}</td><td>${esc(r.visit_date||'')}</td><td>${esc(r.status)}</td><td>${money(r.service_cost)}</td><td>${esc(r.next_service_date||'')}</td></tr>`),'No After-Sales service requests recorded.');
+}
+async function saveAfterSales(e){
+  e.preventDefault();const c=customers.find(x=>x.id===val('afterCustomer'));if(!c){msg('afterMsg','Select a customer.');return;}
+  const {error}=await db.from('after_sales_service_jobs').insert({customer_id:c.id,branch_code:c.branch_code||activeBranch,request_date:val('afterRequestDate'),equipment:val('afterEquipment'),priority:val('afterPriority'),technician_name:val('afterTechnician')||null,visit_date:val('afterVisitDate')||null,status:val('afterStatus'),service_cost:number('afterCost'),next_service_date:val('afterNextDate')||null,warranty_end_date:val('afterWarrantyEnd')||null,issue:val('afterIssue'),resolution_notes:val('afterResolution')||null,created_by:user.id});
+  msg('afterMsg',error?error.message:'After-Sales request saved.');
+  if(!error){$('afterSalesForm').reset();$('afterRequestDate').value=today();await loadAfterSales();}
+}
 
 // INIT
 toggleStaffBranch();
@@ -1300,6 +1515,8 @@ if($("petrolDate"))$("petrolDate").value=today();
 if($("advanceDate"))$("advanceDate").value=today();
 if($("advanceMonth"))$("advanceMonth").value=new Date().toISOString().slice(0,7);
 if($("loanPayDate"))$("loanPayDate").value=today();
+if($("stockMoveDate"))$("stockMoveDate").value=today();
+if($("afterRequestDate"))$("afterRequestDate").value=today();
 $("customerForm").addEventListener("submit",saveCustomer);
 $("salaryEmployee").addEventListener("change",setSalaryEmployeeDefault);
 
