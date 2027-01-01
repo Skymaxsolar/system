@@ -257,6 +257,7 @@ tbody tr:hover{background:#f5fafe}
       <button data-page="warranty" onclick="go('warranty',this)"><span class="ico">◇</span>Warranty</button>
       <button data-page="service" onclick="go('service',this)"><span class="ico">⚙</span>Service</button>
       <button data-page="invoices" onclick="go('invoices',this)"><span class="ico">▧</span>Invoices</button>
+      <button data-page="quotations" onclick="go('quotations',this)"><span class="ico">📄</span>Quotations</button>
       <button data-page="reminders" onclick="go('reminders',this)"><span class="ico">🔔</span>Reminders</button>
       <div class="nav-label">ADMIN & HR</div>
       <button data-page="employees" onclick="go('employees',this)"><span class="ico">👥</span>Employees & Payroll</button>
@@ -570,6 +571,26 @@ tbody tr:hover{background:#f5fafe}
         </div>
       </section>
 
+      <!-- QUOTATIONS -->
+      <section id="page-quotations" class="page hidden">
+        <div class="panel">
+          <div class="panel-head"><div><h2>Quotation Management</h2><div class="muted">Create, print and convert approved quotations into invoices.</div></div></div>
+          <form id="quotationForm" onsubmit="saveQuotation(event)">
+            <div class="quick-form">
+              <div><label>Customer *</label><select id="quoteCustomer" required></select></div>
+              <div><label>Quotation Number *</label><input id="quoteNumber" required></div>
+              <div><label>Quotation Date *</label><input id="quoteDate" type="date" required></div>
+              <div><label>Valid Until</label><input id="quoteValidUntil" type="date"></div>
+              <div class="full"><label>Items / System Details *</label><textarea id="quoteDescription" required placeholder="Panels, inverter, batteries, water motor, installation, etc."></textarea></div>
+              <div><label>Total Amount (Rs.) *</label><input id="quoteAmount" type="number" min="0" step="0.01" required></div>
+              <div><label>Notes / Terms</label><input id="quoteNotes" placeholder="Warranty, payment terms, delivery details"></div>
+              <div class="full"><button type="submit">＋ Save Quotation</button> <span id="quoteMsg" class="muted"></span></div>
+            </div>
+          </form>
+          <div id="quotationRows"></div>
+        </div>
+      </section>
+
       <!-- REMINDERS -->
       <section id="page-reminders" class="page hidden">
         <div class="panel">
@@ -834,11 +855,12 @@ function go(page,btn){
   document.querySelectorAll("aside button[data-page]").forEach(x=>x.classList.remove("active"));
   if(btn)btn.classList.add("active");
   if(page==="customers")renderCustomers();
-  if(["loans","service","invoices"].includes(page))populateCustomerSelects();
+  if(["loans","service","invoices","quotations"].includes(page))populateCustomerSelects();
   if(page==="loans")renderLoans();
   if(page==="warranty")renderWarranty();
   if(page==="service")renderServiceRecords();
   if(page==="invoices")renderInvoiceRecords();
+  if(page==="quotations"){populateQuotationCustomers();renderQuotationRecords();}
   if(page==="reminders")renderAllReminders();
   if(page==="staff")loadStaffRoles();
   if(page==="employees")loadEmployeeModule();
@@ -1154,7 +1176,7 @@ function renderLoans(){
   const payList=[];
   loanCusts.forEach(c=>(extras[c.id]?.details?.loan_payments||[]).forEach(p=>payList.push({customer:c.full_name,customer_id:c.id,...p})));
   payList.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  $("loanPayRows").innerHTML=payList.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Method</th><th>Note</th></tr></thead><tbody>${payList.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.customer)}</td><td style="color:var(--emerald);font-weight:700">${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.note||"—")}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No loan payments recorded yet.</div>';
+  $("loanPayRows").innerHTML=payList.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Method</th><th>Note</th><th>Receipt</th></tr></thead><tbody>${payList.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.customer)}</td><td style="color:var(--emerald);font-weight:700">${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.note||"—")}</td><td><button class="btn-light" onclick="printPaymentReceipt('${esc(p.id)}','${esc(p.customer_id)}')">🧾 Receipt</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No loan payments recorded yet.</div>';
 }
 
 async function saveLoanPayment(e){
@@ -1166,6 +1188,13 @@ async function saveLoanPayment(e){
   msg("loanPayMsg","Saving payment…");
   try{await persistCustomerDetails(id,d);$("loanPayForm").reset();$("loanPayDate").value=today();await loadData();msg("loanPayMsg","Loan payment recorded!");}
   catch(err){msg("loanPayMsg","Save failed: "+err.message);}
+}
+
+function printPaymentReceipt(paymentId,customerId){
+  const c=customers.find(x=>x.id===customerId);const d=extras[customerId]?.details||{};const p=(d.loan_payments||[]).find(x=>x.id===paymentId);if(!c||!p)return;
+  const w=window.open("","_blank");if(!w){alert("Allow pop-ups to print the receipt.");return}
+  const receiptNo="RCPT-"+String(p.id||Date.now()).replace(/[^0-9]/g,"").slice(-10);
+  w.document.write(`<!doctype html><html><head><title>Receipt ${esc(receiptNo)}</title><style>body{font-family:Arial;padding:32px;color:#18283b;max-width:700px;margin:auto}h1{color:#0878bd}hr{border:0;border-top:1px solid #ccd6e0}.total{font-size:24px;font-weight:bold;margin:24px 0}</style></head><body><h1>SKY MAX SOLAR</h1><p>ENGINEERING (PVT) LTD.</p><hr><h2>PAYMENT RECEIPT</h2><p><b>Receipt No:</b> ${esc(receiptNo)}<br><b>Date:</b> ${esc(p.date||"—")}</p><p><b>Received From:</b> ${esc(c.full_name)}<br><b>Phone:</b> ${esc(c.phone||"—")}<br><b>Payment Method:</b> ${esc(p.method||"Cash")}<br><b>Reference / Note:</b> ${esc(p.note||"—")}</p><div class="total">Amount Received: ${money(p.amount)}</div><p>Received with thanks.</p><p style="margin-top:55px">________________________<br>Authorized Signature</p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
 }
 
 function renderWarranty(){
@@ -1293,6 +1322,13 @@ function printInvoice(invoiceId,customerId){
   w.document.close();
 }
 
+function populateQuotationCustomers(){const el=$("quoteCustomer");if(!el)return;el.innerHTML='<option value="">Select customer</option>'+customers.map(c=>`<option value="${esc(c.id)}">${esc(c.full_name)} · ${esc(c.phone||"")}</option>`).join("");}
+async function saveQuotation(e){e.preventDefault();const id=val("quoteCustomer");if(!id)return;const d={...(extras[id]?.details||{})};d.quotations=d.quotations||[];const q={id:"QUO-"+Date.now(),number:val("quoteNumber"),date:val("quoteDate"),valid_until:val("quoteValidUntil"),description:val("quoteDescription"),amount:number("quoteAmount"),notes:val("quoteNotes"),status:"Pending",created_at:new Date().toISOString()};d.quotations.push(q);msg("quoteMsg","Saving…");try{await persistCustomerDetails(id,d);$("quotationForm").reset();$("quoteDate").value=today();await loadData();populateQuotationCustomers();renderQuotationRecords();msg("quoteMsg","Quotation saved.");}catch(err){msg("quoteMsg","Save failed: "+err.message)}}
+function renderQuotationRecords(){const rows=[];customers.forEach(c=>(extras[c.id]?.details?.quotations||[]).forEach(q=>rows.push({customer:c.full_name,customer_id:c.id,...q})));rows.sort((a,b)=>String(b.date).localeCompare(String(a.date)));$("quotationRows").innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Quotation</th><th>Customer</th><th>Date</th><th>Valid Until</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows.map(q=>`<tr><td>${esc(q.number)}</td><td>${esc(q.customer)}</td><td>${esc(q.date||"—")}</td><td>${esc(q.valid_until||"—")}</td><td>${money(q.amount)}</td><td>${esc(q.status||"Pending")}</td><td><button class="btn-light" onclick="printQuotation('${esc(q.id)}','${esc(q.customer_id)}')">🖨️ Print / PDF</button> <button class="btn-light" onclick="convertQuotationToInvoice('${esc(q.id)}','${esc(q.customer_id)}')">Convert to Invoice</button>${activeRole==="owner"?` <button class="btn-danger" onclick="deleteQuotation('${esc(q.id)}','${esc(q.customer_id)}')">Delete</button>`:""}</td></tr>`).join("")+'</tbody></table></div>':'<div class="empty">No quotations created yet.</div>';}
+function printQuotation(qid,cid){const c=customers.find(x=>x.id===cid),q=(extras[cid]?.details?.quotations||[]).find(x=>x.id===qid);if(!c||!q)return;const w=window.open("","_blank");if(!w){alert("Allow pop-ups to print the quotation.");return}w.document.write(`<!doctype html><html><head><title>Quotation ${esc(q.number)}</title><style>body{font-family:Arial;padding:35px;color:#18283b}h1{color:#0878bd}table{width:100%;border-collapse:collapse}td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}.total{text-align:right;font-size:22px;font-weight:bold;margin-top:25px}</style></head><body><h1>SKY MAX SOLAR</h1><p>ENGINEERING (PVT) LTD.</p><hr><h2>QUOTATION</h2><p><b>Quotation No:</b> ${esc(q.number)}<br><b>Date:</b> ${esc(q.date)}<br><b>Valid Until:</b> ${esc(q.valid_until||"—")}</p><h3>Prepared For</h3><p>${esc(c.full_name)}<br>${esc(c.phone||"")}<br>${esc(c.address||"")}</p><table><tr><th>Description / Items</th><th>Amount</th></tr><tr><td>${esc(q.description)}</td><td>${money(q.amount)}</td></tr></table><div class="total">Total: ${money(q.amount)}</div><p>${esc(q.notes||"")}</p><p>Thank you for considering SKY MAX SOLAR.</p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();}
+async function convertQuotationToInvoice(qid,cid){const d={...(extras[cid]?.details||{})},q=(d.quotations||[]).find(x=>x.id===qid);if(!q)return;if(!confirm("Convert this quotation to an invoice?"))return;d.invoice_records=d.invoice_records||[];d.invoice_records.push({id:"INV-"+Date.now(),number:"INV-"+q.number,date:today(),amount:q.amount,description:q.description,created_at:new Date().toISOString(),source_quotation:q.number});q.status="Converted to Invoice";try{await persistCustomerDetails(cid,d);await loadData();renderQuotationRecords();alert("Quotation converted to invoice.");}catch(err){alert("Conversion failed: "+err.message)}}
+async function deleteQuotation(qid,cid){if(activeRole!=="owner"){alert("Owner access only.");return}if(!confirm("Delete this quotation?"))return;const d={...(extras[cid]?.details||{})};d.quotations=(d.quotations||[]).filter(x=>x.id!==qid);try{await persistCustomerDetails(cid,d);await loadData();renderQuotationRecords();}catch(err){alert("Delete failed: "+err.message)}}
+
 function renderAllReminders(){
   const list=[],now=new Date();now.setHours(0,0,0,0);
   customers.forEach(c=>{
@@ -1310,7 +1346,9 @@ function renderAllReminders(){
   });
   list.sort((a,b)=>a.date-b.date);
   $("allReminders").innerHTML=list.length?list.map(x=>`<div class="reminder-card ${x.expired?"expired":""}"><b>${esc(x.kind)}</b> · ${esc(x.name)} ${x.expired?'<span class="pill red">ඉවරයි</span>':""}<div class="muted">${esc(x.detail)}</div></div>`).join(""):'<div class="empty">No reminders due.</div>';
+  loadLowStockReminders();
 }
+async function loadLowStockReminders(){const host=$("allReminders");if(!host)return;const {data,error}=await db.from("solar_inventory_items").select("id,item_name,quantity,reorder_level,branch_code");if(error)return;const low=(data||[]).filter(x=>Number(x.quantity||0)<=Number(x.reorder_level||0));if(low.length){host.innerHTML+='<h3>Low Stock Alerts</h3>'+low.map(x=>`<div class="reminder-card expired"><b>Low Stock</b> · ${esc(x.item_name)}<div class="muted">Branch: ${esc(x.branch_code)} · Available: ${esc(x.quantity)} · Reorder level: ${esc(x.reorder_level)}</div></div>`).join("");}}
 
 async function downloadBackup(){
   const tables=["loans","employees","salary_records","petrol_bills","customer_documents","customer_followups","technician_jobs","warranty_claims","branch_expenses","staff_attendance","salary_advances","customer_qr_tokens","solar_inventory_items","solar_stock_movements","solar_installation_projects","water_pump_records","after_sales_service_jobs"],backup={};
