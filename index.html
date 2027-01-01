@@ -57,6 +57,7 @@ header{
 .head-right{display:flex;gap:10px;align-items:center}
 .head-right span{font-size:12px;color:#e0f4ff;font-weight:600}
 .head-right button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.38);color:#fff;padding:9px 14px;box-shadow:none}
+.notify-wrap{position:relative}.notify-btn{position:relative;min-width:42px;padding:8px 11px!important;font-size:18px!important}.notify-count{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#e11d48;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #0b2b4b}.notify-count.hidden{display:none}.notify-panel{position:absolute;right:0;top:48px;width:min(360px,calc(100vw - 28px));max-height:440px;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px #00152b40;padding:14px;z-index:1000}.notify-panel.hidden{display:none}.notify-panel h3{margin:0 0 10px}.notify-item{padding:10px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:9px;margin:7px 0;background:var(--soft)}.notify-item small{display:block;color:var(--muted);margin-top:4px}.notify-empty{padding:18px;text-align:center;color:var(--muted)}.notify-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.notify-actions button{padding:6px 9px;font-size:11px}
 
 .shell{display:grid;grid-template-columns:254px minmax(0,1fr);min-height:calc(100vh - 76px)}
 aside{background:linear-gradient(180deg,#061d35,#083056 60%,#04172b);color:#d5e4f0;padding:20px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:8px 0 28px rgba(6,43,80,.12)}
@@ -242,7 +243,7 @@ tbody tr:hover{background:#f5fafe}
       <div><strong>SKY MAX SOLAR</strong><small>ENGINEERING · MANAGEMENT SYSTEM</small></div>
     </div>
     <div class="head-right">
-      <span id="userEmail"></span><button type="button" class="btn-light" onclick="toggleLanguage()" style="margin-left:8px">සිංහල / EN</button><button type="button" class="btn-light" onclick="toggleDarkMode()">🌙</button>
+      <span id="userEmail"></span><div class="notify-wrap"><button type="button" class="btn-light notify-btn" id="notifyBell" onclick="toggleNotifications()" aria-label="Notifications">🔔<span id="notifyCount" class="notify-count hidden">0</span></button><div id="notifyPanel" class="notify-panel hidden"><div class="notify-actions"><h3>🔔 Notifications</h3><button type="button" class="btn-light" onclick="markNotificationsRead()">Mark all read</button></div><div id="notifyItems" class="notify-empty">No new notifications.</div></div></div><button type="button" class="btn-light" onclick="toggleLanguage()" style="margin-left:8px">සිංහල / EN</button><button type="button" class="btn-light" onclick="toggleDarkMode()">🌙</button>
       <button onclick="logout()">Log Out</button>
     </div>
   </header>
@@ -841,6 +842,8 @@ const db=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
 const $=id=>document.getElementById(id);
 let user=null,customers=[],extras={},activeRole="unassigned",activeBranch=null;
 let employeeRecords=[],salaryRecords=[],petrolRecords=[];
+let appNotifications=[];
+const notificationStorageKey=()=>"skymax_read_notifications_"+(user?.id||"guest");
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -867,6 +870,8 @@ function go(page,btn){
   if(["documents","followups","jobs","claims","expenses","attendance","audit","qr"].includes(page))loadNewModule(page);
   if(["stock","installations","waterpump","aftersales"].includes(page))loadSolarModule(page);
 }
+
+setInterval(()=>{if($("appView")&&!$("appView").classList.contains("hidden")){renderAllReminders();}},60000);
 
 function toggleSystemFields(){
   [["typeOffgrid","offgridFields"],["typeOngrid","ongridFields"],["typePump","pumpFields"]].forEach(([a,b])=>$(b).classList.toggle("hidden",!$(a).checked));
@@ -1329,6 +1334,19 @@ function printQuotation(qid,cid){const c=customers.find(x=>x.id===cid),q=(extras
 async function convertQuotationToInvoice(qid,cid){const d={...(extras[cid]?.details||{})},q=(d.quotations||[]).find(x=>x.id===qid);if(!q)return;if(!confirm("Convert this quotation to an invoice?"))return;d.invoice_records=d.invoice_records||[];d.invoice_records.push({id:"INV-"+Date.now(),number:"INV-"+q.number,date:today(),amount:q.amount,description:q.description,created_at:new Date().toISOString(),source_quotation:q.number});q.status="Converted to Invoice";try{await persistCustomerDetails(cid,d);await loadData();renderQuotationRecords();alert("Quotation converted to invoice.");}catch(err){alert("Conversion failed: "+err.message)}}
 async function deleteQuotation(qid,cid){if(activeRole!=="owner"){alert("Owner access only.");return}if(!confirm("Delete this quotation?"))return;const d={...(extras[cid]?.details||{})};d.quotations=(d.quotations||[]).filter(x=>x.id!==qid);try{await persistCustomerDetails(cid,d);await loadData();renderQuotationRecords();}catch(err){alert("Delete failed: "+err.message)}}
 
+function readNotificationIds(){try{return JSON.parse(localStorage.getItem(notificationStorageKey())||"[]")}catch(e){return []}}
+function writeNotificationIds(ids){try{localStorage.setItem(notificationStorageKey(),JSON.stringify([...new Set(ids)]))}catch(e){}}
+function notificationId(x){return String(x.id||[x.kind,x.name,x.dateKey||x.detail].join("|"))}
+function refreshNotificationBell(){
+  const read=new Set(readNotificationIds()),unread=appNotifications.filter(x=>!read.has(notificationId(x)));
+  const badge=$("notifyCount"),items=$("notifyItems");
+  if(badge){badge.textContent=unread.length>99?"99+":String(unread.length);badge.classList.toggle("hidden",unread.length===0)}
+  if(items){const shown=appNotifications.slice(0,50);items.className=shown.length?"":"notify-empty";items.innerHTML=shown.length?shown.map(x=>`<div class="notify-item"><b>${esc(x.kind)}</b> · ${esc(x.name||"")}<small>${esc(x.detail||"")}</small></div>`).join(""):'No new notifications.';if(!unread.length&&shown.length===0)items.textContent="No new notifications.";}
+}
+function toggleNotifications(){const panel=$("notifyPanel");if(!panel)return;panel.classList.toggle("hidden");if(!panel.classList.contains("hidden")){markNotificationsRead();}}
+function markNotificationsRead(){const ids=readNotificationIds();writeNotificationIds(ids.concat(appNotifications.map(notificationId)));refreshNotificationBell();}
+function setAppNotifications(items){appNotifications=items||[];refreshNotificationBell();}
+
 function renderAllReminders(){
   const list=[],now=new Date();now.setHours(0,0,0,0);
   customers.forEach(c=>{
@@ -1345,7 +1363,9 @@ function renderAllReminders(){
     (d.service_records||[]).forEach(r=>{if(r.next_date){const due=new Date(r.next_date+"T12:00:00"),remind=new Date(due);remind.setMonth(remind.getMonth()-1);if(now>=remind&&now<=due)list.push({kind:"Next service",name:c.full_name,date:due,detail:"Scheduled "+dateText(due),expired:false})}});
   });
   list.sort((a,b)=>a.date-b.date);
+  list.forEach(x=>{x.dateKey=x.date instanceof Date?x.date.toISOString().slice(0,10):String(x.date||"").slice(0,10)});
   $("allReminders").innerHTML=list.length?list.map(x=>`<div class="reminder-card ${x.expired?"expired":""}"><b>${esc(x.kind)}</b> · ${esc(x.name)} ${x.expired?'<span class="pill red">ඉවරයි</span>':""}<div class="muted">${esc(x.detail)}</div></div>`).join(""):'<div class="empty">No reminders due.</div>';
+  setAppNotifications(list.map(x=>({...x,id:[x.kind,x.name,x.dateKey].join("|")})));
   loadLowStockReminders();
 }
 async function loadLowStockReminders(){
@@ -1359,6 +1379,9 @@ async function loadLowStockReminders(){
     return;
   }
   const low=(data||[]).filter(x=>Number(x.quantity||0)<=Number(x.reorder_level||0));
+  const base=appNotifications.filter(x=>x.kind!=="Low Stock");
+  low.forEach(x=>base.push({id:"low-stock|"+x.id,kind:"Low Stock",name:x.item_name,detail:`Branch: ${x.branch_code} · Available: ${x.quantity} · Reorder level: ${x.reorder_level}`}));
+  setAppNotifications(base);
   host.insertAdjacentHTML("beforeend",'<h3>Low Stock Alerts</h3>');
   if(!low.length){
     host.insertAdjacentHTML("beforeend",'<div class="empty">No low stock items. All stock levels are above reorder level.</div>');
