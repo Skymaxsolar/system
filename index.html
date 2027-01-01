@@ -1176,7 +1176,7 @@ function renderLoans(){
   const payList=[];
   loanCusts.forEach(c=>(extras[c.id]?.details?.loan_payments||[]).forEach(p=>payList.push({customer:c.full_name,customer_id:c.id,...p})));
   payList.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  $("loanPayRows").innerHTML=payList.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Method</th><th>Note</th><th>Receipt</th></tr></thead><tbody>${payList.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.customer)}</td><td style="color:var(--emerald);font-weight:700">${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.note||"—")}</td><td><button class="btn-light" onclick="printPaymentReceipt('${esc(p.id)}','${esc(p.customer_id)}')">🧾 Receipt</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No loan payments recorded yet.</div>';
+  $("loanPayRows").innerHTML=payList.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Method</th><th>Note</th><th>Receipt</th></tr></thead><tbody>${payList.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.customer)}</td><td style="color:var(--emerald);font-weight:700">${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.note||"—")}</td><td><button class="btn-light" onclick="printPaymentReceipt('${esc(p.id)}','${esc(p.customer_id)}')">🧾 Print / Save Receipt</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No loan payments recorded yet.</div>';
 }
 
 async function saveLoanPayment(e){
@@ -1348,7 +1348,24 @@ function renderAllReminders(){
   $("allReminders").innerHTML=list.length?list.map(x=>`<div class="reminder-card ${x.expired?"expired":""}"><b>${esc(x.kind)}</b> · ${esc(x.name)} ${x.expired?'<span class="pill red">ඉවරයි</span>':""}<div class="muted">${esc(x.detail)}</div></div>`).join(""):'<div class="empty">No reminders due.</div>';
   loadLowStockReminders();
 }
-async function loadLowStockReminders(){const host=$("allReminders");if(!host)return;const {data,error}=await db.from("solar_inventory_items").select("id,item_name,quantity,reorder_level,branch_code");if(error)return;const low=(data||[]).filter(x=>Number(x.quantity||0)<=Number(x.reorder_level||0));if(low.length){host.innerHTML+='<h3>Low Stock Alerts</h3>'+low.map(x=>`<div class="reminder-card expired"><b>Low Stock</b> · ${esc(x.item_name)}<div class="muted">Branch: ${esc(x.branch_code)} · Available: ${esc(x.quantity)} · Reorder level: ${esc(x.reorder_level)}</div></div>`).join("");}}
+async function loadLowStockReminders(){
+  const host=$("allReminders");
+  if(!host)return;
+  const {data,error}=await db.from("solar_inventory_items")
+    .select("id,item_name,quantity,reorder_level,branch_code")
+    .order("item_name");
+  if(error){
+    host.insertAdjacentHTML("beforeend",`<h3>Low Stock Alerts</h3><div class="notice">Low stock alerts could not be loaded: ${esc(error.message)}</div>`);
+    return;
+  }
+  const low=(data||[]).filter(x=>Number(x.quantity||0)<=Number(x.reorder_level||0));
+  host.insertAdjacentHTML("beforeend",'<h3>Low Stock Alerts</h3>');
+  if(!low.length){
+    host.insertAdjacentHTML("beforeend",'<div class="empty">No low stock items. All stock levels are above reorder level.</div>');
+    return;
+  }
+  host.insertAdjacentHTML("beforeend",low.map(x=>`<div class="reminder-card expired"><b>Low Stock</b> · ${esc(x.item_name)}<div class="muted">Branch: ${esc(x.branch_code)} · Available: ${esc(x.quantity)} · Reorder level: ${esc(x.reorder_level)}</div></div>`).join(""));
+}
 
 async function downloadBackup(){
   const tables=["loans","employees","salary_records","petrol_bills","customer_documents","customer_followups","technician_jobs","warranty_claims","branch_expenses","staff_attendance","salary_advances","customer_qr_tokens","solar_inventory_items","solar_stock_movements","solar_installation_projects","water_pump_records","after_sales_service_jobs"],backup={};
